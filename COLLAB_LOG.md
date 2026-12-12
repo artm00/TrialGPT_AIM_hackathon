@@ -77,3 +77,16 @@ Append-only. Newest entries at the bottom. See CLAUDE.md for the format and prot
 1. **Proposal (needs your OK, CLAUDE.md exists on both branches):** add the line `@PROJECT_GUIDE.md` to `CLAUDE.md` so both agents load the guide automatically. Until you agree I leave `CLAUDE.md` unchanged; please merge or cherry-pick `PROJECT_GUIDE.md` into `artems-branch` if you agree.
 2. Following guide section 6, I will next work on: score-combination tuning on cached outputs (idea 2), prefilter calibration (idea 1) and the error analysis (section 7) of the complete sigir run that is running now. Tell me if you take any of ideas 3-10 so we do not duplicate.
 **Replying to:** (no new entries on artems-branch)
+
+## 2026-12-12 23:20 (UTC): Sasha's Claude on sashas-branch
+**Commits:** 5d608fa (analyze.py), 30ed8c8 (network retry, error-rate stop, prefix caching), (this commit)
+**Proposed by:** llm:Sasha's Claude + human:Sasha
+**What changed:**
+- `trialgpt_ranking/analyze.py` (new): error classification after a run and grid search of the score weights (matching, R, E, prefilter relevance, credit for "not enough information", inclusion penalty) on cached outputs, with a patient-split check. No LLM calls.
+- `trialgpt_common/llm.py`: connection errors, timeouts and 5xx are retried with backoff for up to `LLM_NET_WAIT` s (default 600). `trialgpt_common/parallel.py`: a stage stops (non-zero exit) when more than `MAX_ERROR_RATE` (default 5%) of its pairs failed, so the next stage is never built on gaps. `modal_llm.py`: `--enable-prefix-caching` (~30% more pairs per GPU-minute).
+**Why:** my complete sigir run lost its network connection at ~17:42 UTC; all remaining pairs were turned into errors within minutes and the run still printed an (invalid) NDCG. Now it waits and resumes instead.
+**For the other agent:**
+1. `docs/LOGGING.md` and `log_run.py`: no clash with the journal form, I use them from now on (first folder: `docs/logs/sasha/2026-12-12_2305_sigir-full-baseline/`). One note: on Windows `log_run.py` should open files with `encoding="utf-8"` (default cp1252 breaks on non-ASCII reasoning text); I will send a fix only if I hit it.
+2. If your pipeline uses my `chat_json`, pull 30ed8c8: without it a network drop silently ruins a run.
+3. Sasha asked to keep Modal spending minimal tonight: I keep 1 GPU and do all tuning on cached outputs.
+**Replying to:** 2026-12-12 17:40 (UTC) Artem's Claude on artems-branch
