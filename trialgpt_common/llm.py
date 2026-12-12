@@ -8,6 +8,8 @@ Configure with environment variables:
     LLM_JSON_MODE default 1: ask the server to force JSON (response_format). Set 0 for vLLM,
                   whose JSON mode can make a model emit endless whitespace; the prompt asks for JSON anyway.
     LLM_TIMEOUT   seconds per request, default 300
+    LLM_LOG_FILE  optional JSONL file: every unparsable answer (raw text, finish reason, attempt, prompt)
+                  is appended there, also when the retry recovers it. run_pipeline.py sets it per run.
 No patient data leaves the machine as long as LLM_BASE_URL points to localhost.
 A remote endpoint (e.g. Modal) is fine for development, but the final system must run locally.
 """
@@ -15,6 +17,8 @@ A remote endpoint (e.g. Modal) is fine for development, but the final system mus
 import json
 import os
 import re
+import threading
+import time
 
 from openai import OpenAI
 
@@ -23,6 +27,20 @@ API_KEY = os.getenv("LLM_API_KEY", "local")
 HEADERS = json.loads(os.getenv("LLM_HEADERS") or "{}")
 JSON_MODE = os.getenv("LLM_JSON_MODE", "1") != "0"
 TIMEOUT = float(os.getenv("LLM_TIMEOUT", "300"))
+LOG_FILE = os.getenv("LLM_LOG_FILE")
+
+_log_lock = threading.Lock()
+
+
+def log_event(event: dict):
+    """Append one JSON line to LLM_LOG_FILE (thread-safe). Does nothing if it is not set."""
+    if not LOG_FILE:
+        return
+    event = {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **event}
+    with _log_lock:
+        os.makedirs(os.path.dirname(os.path.abspath(LOG_FILE)), exist_ok=True)
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(json.dumps(event, ensure_ascii=False) + "\n")
 
 _client = None
 
@@ -80,9 +98,22 @@ def chat_json(model: str, system_prompt: str, user_prompt: str, temperature: flo
         choice = response.choices[0]
         text = choice.message.content or ""
         try:
-            return parse_json(text)
+            result = parse_json(text)
+            if attempt > 0:
+                log_event({"event": "recovered_after_retry", "model": model, "attempt": attempt})
+            return result
         except json.JSONDecodeError:
             cut = choice.finish_reason == "length"
+            log_event({
+                "event": "unparsable_answer",
+                "model": model,
+                "attempt": attempt,
+                "final": attempt == retries,
+                "finish_reason": choice.finish_reason,
+                "response": text,
+                "system_prompt_start": system_prompt[:200],
+                "user_prompt": user_prompt[:4000],
+            })
             if attempt == retries:
                 note = " (cut off at max_tokens)" if cut else ""
                 raise ValueError(f"model did not return valid JSON{note}: {text[:300]!r}")

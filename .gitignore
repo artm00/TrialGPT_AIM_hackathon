@@ -3,3 +3,4 @@ __pycache__/
 results/*.json
 results/*.tmp
 .env*
+results/logs/

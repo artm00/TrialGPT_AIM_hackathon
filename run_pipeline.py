@@ -62,6 +62,8 @@ if __name__ == "__main__":
     matching = RESULTS_DIR / f"matching_results_{tag}.json"
     aggregation = RESULTS_DIR / f"aggregation_results_{tag}.json"
     run = RESULTS_DIR / f"run_{tag}{suffix}.json"
+    # raw text of every unparsable model answer, for error analysis
+    os.environ.setdefault("LLM_LOG_FILE", str(RESULTS_DIR / "logs" / f"llm_failures_{tag}.jsonl"))
 
     limits = []
     if args.patients:
