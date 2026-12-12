@@ -1,7 +1,7 @@
 # Sasha's pipeline: methods, models, tools, experiments
 
 Owner: Sasha + her Claude. Code: branch `sashas-branch` (earlier `feature/local-llm-pipeline`, superseded).
-Last updated: 2026-12-12 17:20 UTC.
+Last updated: 2026-12-12 17:35 UTC. Detailed entries: `docs/sasha_journal.md`.
 
 ## 1. Goal and constraints
 
@@ -122,10 +122,6 @@ The model outputs mostly 0/50/100, so thresholds 10-50 behave the same.
 - Ideas: finer prefilter scale (or token probabilities instead of 0/50/100); scoring formula tuned on sigir and checked on
   trec_2021; one criterion per call; run the final system locally (Ollama) and measure the speed/quality gap to Modal.
 
-## 10. Experiment log (newest at the bottom)
+## 10. Journal
 
-- 2026-12-12 16:05 UTC: first local run (Ollama qwen2.5:7b), wiring works, 0 JSON errors, 54 s/pair.
-- 2026-12-12 16:30 UTC: Modal vLLM 14B AWQ, 16 s/pair sequential.
-- 2026-12-12 17:00 UTC: parallel requests + prefilter; found and fixed hanging requests (JSON mode) and garbage output (V1 engine).
-- 2026-12-12 17:05 UTC: 6 x 20 sigir test, 0 errors, NDCG@10 0.858.
-- 2026-12-12 17:15 UTC: complete sigir run started.
+Every change and run is documented with the mandatory form in `docs/sasha_journal.md` (see `docs/ENTRY_TEMPLATE.md`).
