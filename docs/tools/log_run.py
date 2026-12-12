@@ -65,7 +65,7 @@ def overview_row(run_dir, cfg, metrics=None, status="running", time="", cost="",
     g = cfg.get("git", {})
     commit = (g.get("commit") or "")[:7] + ("+dirty" if g.get("dirty") else "")
     hyp = cell(cfg.get("hypothesis"), 60) + (f" -> {cell(conclusion, 40)}" if conclusion else "")
-    return (f"| [{run_dir.name}]({run_dir.name}/run.md) | {status} | {cell(cfg.get('proposed_by'),30)} | {cfg.get('cohort','')} | {cell(cfg.get('patients'),20)} | "
+    return (f"| [{run_dir.name}]({run_dir.name}/run.md) | {status} | {cell(cfg.get('proposed_by'),45)} | {cfg.get('cohort','')} | {cell(cfg.get('patients'),20)} | "
             f"{cell(cfg.get('model',''),40)} | {fmt(m.get('ndcg@10', m.get('NDCG@10')))} | {fmt(m.get('p@10', m.get('P@10')))} | "
             f"{cell(time,15)} | {cell(cost,25)} | {commit} | {hyp} |\n")
 
