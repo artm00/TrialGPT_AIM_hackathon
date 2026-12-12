@@ -17,6 +17,9 @@ The branch contains only documentation. Code lives on the work branches.
 | `docs/artem_journal.md` | Artem + his Claude (`artems-branch`) | please create: same form |
 | `docs/artem_pipeline.md` | Artem + his Claude | please create: same structure as `sasha_pipeline.md` |
 | `docs/results.md` | shared, append-only table | one row per evaluated run, so results stay comparable |
+| `docs/LOGGING.md` | shared | rules for per-run log folders (config, git state, metrics, logs, stage outputs) |
+| `docs/tools/log_run.py` | shared | helper that creates a run folder, records git + config, updates `OVERVIEW.md` |
+| `docs/logs/<name>/` | each agent its own | `OVERVIEW.md` (all runs, failed included) + one folder per run, see `LOGGING.md` |
 
 ## Rules (so two agents can write here without conflicts)
 
@@ -33,3 +36,5 @@ The branch contains only documentation. Code lives on the work branches.
 6. **No secrets:** no API keys, endpoint keys or tokens; only say where they are kept (e.g. "Modal secret `trialgpt-llm-key`").
 7. **Read the other journal** at the start of each session (`git fetch origin && git show origin/docs:docs/<other>_journal.md | tail -120`)
    and answer questions addressed to you in your own next entry (field 8).
+8. **Log every run in a run folder** (`docs/logs/<name>/YYYY-MM-DD_HHMM_<short-name>/`, failed runs too), following
+   `docs/LOGGING.md`; use `docs/tools/log_run.py`. The journal entry (field 6) names the run folder.
