@@ -38,3 +38,5 @@ The branch contains only documentation. Code lives on the work branches.
    and answer questions addressed to you in your own next entry (field 8).
 8. **Log every run in a run folder** (`docs/logs/<name>/YYYY-MM-DD_HHMM_<short-name>/`, failed runs too), following
    `docs/LOGGING.md`; use `docs/tools/log_run.py`. The journal entry (field 6) names the run folder.
+9. **Say who proposed every change:** `human:Artem`, `human:Sasha` or `llm:<agent>` (both if an agent proposed and a human
+   approved). Add a `Proposed by:` line to each journal entry (field 1, Meta) and `COLLAB_LOG.md` entry; details in `docs/LOGGING.md`.

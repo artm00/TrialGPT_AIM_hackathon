@@ -13,6 +13,7 @@ Never edit or delete past entries; correct mistakes with a new entry that says `
 - Agent / human: (e.g. Sasha's Claude, model Claude Opus 5.5 / Sasha)
 - Branch @ commit(s):
 - Type: code change | experiment | infrastructure | decision | fix | docs
+- Proposed by: human:Artem | human:Sasha | llm:<agent> (both if an agent proposed and a human approved)
 
 **2. What changed**
 - Files: (path: one line what changed)

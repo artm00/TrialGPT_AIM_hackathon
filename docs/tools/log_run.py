@@ -3,7 +3,7 @@
 
 Standard library only. Run from the code worktree so its git state is recorded.
 
-  log_run.py start  --agent artem --name baseline-8b --cohort sigir [--patients all] [--config cfg.json] [--hypothesis TEXT]
+  log_run.py start  --agent artem --name baseline-8b --cohort sigir --proposed-by "human:Artem" [--patients all] [--config cfg.json] [--hypothesis TEXT]
   log_run.py finish --run DIR [--metrics m.json] [--outputs PATH ...] [--status ok|failed] [--time T] [--cost C] [--conclusion TEXT]
 """
 import argparse
@@ -20,8 +20,9 @@ from pathlib import Path
 DOCS = Path(__file__).resolve().parent.parent          # .../docs
 LOGS = DOCS / "logs"
 SECRET_KEY = re.compile(r"(api[_-]?key|token|secret|password|authorization)", re.I)
-HEADER = ("| Run | Status | Cohort | Patients | Model | NDCG@10 | P@10 | Time | Cost | Commit | Hypothesis -> conclusion |\n"
-          "|---|---|---|---|---|---:|---:|---|---|---|---|\n")
+HEADER = ("| Run | Status | Proposed by | Cohort | Patients | Model | NDCG@10 | P@10 | Time | Cost | Commit | Hypothesis -> conclusion |\n"
+          "|---|---|---|---|---|---|---:|---:|---|---|---|---|\n")
+PROPOSER = re.compile(r"^(human:(Artem|Sasha)|llm:[A-Za-z0-9 ._'-]+)(\s*\+\s*(human:(Artem|Sasha)|llm:[A-Za-z0-9 ._'-]+))*$")
 
 
 def git(repo, *args):
@@ -64,7 +65,7 @@ def overview_row(run_dir, cfg, metrics=None, status="running", time="", cost="",
     g = cfg.get("git", {})
     commit = (g.get("commit") or "")[:7] + ("+dirty" if g.get("dirty") else "")
     hyp = cell(cfg.get("hypothesis"), 60) + (f" -> {cell(conclusion, 40)}" if conclusion else "")
-    return (f"| [{run_dir.name}]({run_dir.name}/run.md) | {status} | {cfg.get('cohort','')} | {cell(cfg.get('patients'),20)} | "
+    return (f"| [{run_dir.name}]({run_dir.name}/run.md) | {status} | {cell(cfg.get('proposed_by'),30)} | {cfg.get('cohort','')} | {cell(cfg.get('patients'),20)} | "
             f"{cell(cfg.get('model',''),40)} | {fmt(m.get('ndcg@10', m.get('NDCG@10')))} | {fmt(m.get('p@10', m.get('P@10')))} | "
             f"{cell(time,15)} | {cell(cost,25)} | {commit} | {hyp} |\n")
 
@@ -89,6 +90,7 @@ RUN_MD = """# {name}
 
 - Run folder: `{rel}`
 - Agent: {agent} | Started (UTC): {started} | Status: running
+- Proposed by: {proposed_by}
 - Journal entry: <ENTRY ID in docs/{agent}_journal.md>
 - Code: {branch} @ {commit}{dirty}
 - Cohort / patients: {cohort} / {patients}
@@ -97,7 +99,7 @@ RUN_MD = """# {name}
 {hypothesis}
 
 ## Changes to the pipeline and why
-<what changed since the previous run, and the reason>
+<what changed since the previous run, and the reason; for EACH change say who proposed it: human:Artem | human:Sasha | llm:<agent>>
 
 ## Result
 <filled after the run: key metrics, compared to which run>
@@ -109,6 +111,8 @@ RUN_MD = """# {name}
 
 def cmd_start(a):
     now = dt.datetime.now(dt.timezone.utc)
+    if not PROPOSER.match(a.proposed_by.strip()):
+        sys.exit("--proposed-by must be human:Artem, human:Sasha or llm:<agent> (e.g. llm:Artem's Claude); join several with +")
     name = re.sub(r"[^a-z0-9-]+", "-", a.name.lower()).strip("-")
     agent_dir = LOGS / a.agent
     run_dir = agent_dir / f"{now:%Y-%m-%d_%H%M}_{name}"
@@ -120,7 +124,7 @@ def cmd_start(a):
     cfg.update({
         "run": run_dir.name, "agent": a.agent, "started_utc": now.isoformat(timespec="seconds"),
         "cohort": a.cohort, "patients": a.patients, "final": a.cohort == "trec_2022",
-        "hypothesis": a.hypothesis or "",
+        "hypothesis": a.hypothesis or "", "proposed_by": a.proposed_by.strip(),
         "inputs": cfg.get("inputs") or {
             "queries": f"dataset/{a.cohort}/queries.jsonl",
             "candidates": f"dataset/{a.cohort}/retrieved_trials.json",
@@ -135,7 +139,7 @@ def cmd_start(a):
     (run_dir / "run.md").write_text(RUN_MD.format(
         name=name, rel=run_dir.relative_to(DOCS.parent), agent=a.agent, started=cfg["started_utc"],
         branch=g["branch"], commit=(g["commit"] or "?")[:7], dirty=" (dirty!)" if g["dirty"] else "",
-        cohort=a.cohort, patients=a.patients, hypothesis=a.hypothesis or "<write it now, before the run>"))
+        cohort=a.cohort, patients=a.patients, proposed_by=a.proposed_by.strip(), hypothesis=a.hypothesis or "<write it now, before the run>"))
     write_row(agent_dir, run_dir, overview_row(run_dir, cfg))
     if g["dirty"]:
         print("warning: code repo has uncommitted changes; run marked dirty", file=sys.stderr)
@@ -192,6 +196,8 @@ def main():
     s.add_argument("--cohort", required=True, choices=["sigir", "trec_2021", "trec_2022"])
     s.add_argument("--patients", default="all", help='e.g. "all" or "6 x 20 trials, seed 0"')
     s.add_argument("--config", help="JSON with model/generation/pipeline settings")
+    s.add_argument("--proposed-by", required=True,
+                   help='who proposed this run/change: human:Artem | human:Sasha | llm:<agent>, join with + (e.g. "llm:Artem\'s Claude + human:Artem")')
     s.add_argument("--hypothesis", default="")
     s.add_argument("--repo", default=os.getcwd(), help="code worktree (default: current dir)")
     f = sub.add_parser("finish")

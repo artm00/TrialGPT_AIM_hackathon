@@ -10,7 +10,7 @@ exact config, git state, metrics per patient, logs, and every stage's outputs, s
 docs/logs/<agent>/                      # <agent> = artem | sasha; each agent writes only its own folder
   OVERVIEW.md                           # one row per run (newest at the bottom), incl. failed runs
   YYYY-MM-DD_HHMM_<short-name>/         # one folder per run, UTC time, short-name in kebab-case
-    run.md                              # hypothesis (written BEFORE the run), changes + why, conclusion (AFTER)
+    run.md                              # proposed by, hypothesis (BEFORE the run), changes + why + who proposed each, conclusion (AFTER)
     config.json                         # model, quantization, server/GPU, temperature, max_tokens, seed, prompt version,
                                         #   pipeline flags, cohort + patient subset, git {repo, branch, commit, dirty}
     metrics.json                        # NDCG@10, P@10 overall AND per patient; random baseline; stage metrics
@@ -39,7 +39,12 @@ docs/logs/<agent>/                      # <agent> = artem | sasha; each agent wr
    Google Drive), and write the location in `config.json` under `external_outputs`.
 7. **No secrets** in any file (API keys, endpoint keys, tokens). The helper script strips keys that look like secrets.
 8. **Test-set discipline** as in the README: a `trec_2022` run folder must have `"final": true` and there is only one.
-9. **Link both ways.** The journal entry (field 6, "Log file(s)") names the run folder; `run.md` names the journal entry id.
+9. **Say who proposed it.** Every run, every change and every note records who proposed it: `human:Artem`,
+   `human:Sasha`, or `llm:<agent>` (e.g. `llm:Artem's Claude`, `llm:Sasha's Claude`). If an agent suggested it and a human
+   approved it, write both: `llm:Artem's Claude + human:Artem`. This goes in `config.json` (`proposed_by`, required by the
+   script), at the top of `run.md`, next to each item in "Changes to the pipeline and why", in the `OVERVIEW.md` row, and in
+   journal and `COLLAB_LOG.md` entries (a `Proposed by:` line).
+10. **Link both ways.** The journal entry (field 6, "Log file(s)") names the run folder; `run.md` names the journal entry id.
    Evaluated runs also get their row in the shared `docs/results.md`.
 
 ## Helper script
@@ -51,6 +56,7 @@ state); it writes into the docs worktree, found automatically from the script's 
 # 1. before the run: create the folder, write hypothesis + config, add an OVERVIEW row with status "running"
 RUN=$(python /path/to/docs-worktree/docs/tools/log_run.py start \
         --agent artem --name baseline-8b --cohort sigir --patients all \
+        --proposed-by "llm:Artem's Claude + human:Artem" \
         --config my_config.json \
         --hypothesis "Qwen3-8B with TrialGPT prompts reaches NDCG@10 > 0.6 on sigir")
 
