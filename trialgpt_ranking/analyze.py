@@ -20,8 +20,9 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from trialgpt_common.data import RESULTS_DIR, load_qrels, safe_name
+from trialgpt_common.data import RESULTS_DIR, load_candidates, load_qrels, load_queries, safe_name
 from trialgpt_ranking.evaluate import evaluate
+from trialgpt_ranking.rules import conflicts
 
 FILTERED_OFFSET = -10
 
@@ -42,9 +43,10 @@ def criterion_counts(matching):
     return c if ok else None
 
 
-def features(match, agg, pre, threshold):
+def features(match, agg, pre, threshold, rule_hits=None):
     """One dict per (patient, trial) with everything the scoring needs."""
     rows = {}
+    rule_hits = rule_hits or {}
     for pid, t2p in pre.items():
         for tid, p in t2p.items():
             rel = float(p.get("relevance", 0)) if isinstance(p, dict) else 0.0
@@ -57,8 +59,10 @@ def features(match, agg, pre, threshold):
                 agg_ok = True
             except (TypeError, KeyError, ValueError):
                 R, E, agg_ok = 0.0, 0.0, False
+            rh = rule_hits.get(pid, {}).get(tid, {})
             rows.setdefault(pid, {})[tid] = dict(pre=rel, skipped=skipped, counts=counts, R=R, E=E,
-                                                 agg_ok=agg_ok and not skipped)
+                                                 agg_ok=agg_ok and not skipped,
+                                                 age=rh.get("age", False), sex=rh.get("sex", False))
     return rows
 
 
@@ -78,18 +82,19 @@ def make_run(rows, w):
     run = {}
     for pid, t2f in rows.items():
         for tid, f in t2f.items():
+            rule = w.get("age", 0) * f["age"] + w.get("sex", 0) * f["sex"]
             if f["skipped"]:
-                s = FILTERED_OFFSET + f["pre"] / 100
+                s = FILTERED_OFFSET + f["pre"] / 100 - rule / 10
             else:
                 s = (w["m"] * matching_score(f["counts"], w["noinfo"], w["excl"], w["inc"])
-                     + w["r"] * f["R"] / 100 + w["e"] * f["E"] / 100 + w["p"] * f["pre"] / 100)
+                     + w["r"] * f["R"] / 100 + w["e"] * f["E"] / 100 + w["p"] * f["pre"] / 100 - rule)
             run.setdefault(pid, {})[tid] = s
     return run
 
 
-DEFAULT = dict(m=1, r=1, e=1, p=0, noinfo=0, excl=1, inc=1)  # TrialGPT's formula
+DEFAULT = dict(m=1, r=1, e=1, p=0, noinfo=0, excl=1, inc=1, age=0, sex=0)  # TrialGPT's formula
 GRID = dict(m=[0, 0.5, 1, 2], r=[0, 0.5, 1, 2], e=[0, 0.5, 1, 2], p=[0, 0.5, 1],
-            noinfo=[0, 0.5, 1], excl=[1], inc=[0.5, 1])
+            noinfo=[0, 0.5, 1], excl=[1], inc=[0.5, 1], age=[0, 1], sex=[0, 1])
 
 
 def grid_search(rows, qrels):
@@ -176,7 +181,11 @@ def main():
 
     tag = args.tag or f"{args.corpus}_{safe_name(args.model)}"
     load = lambda n: json.load(open(RESULTS_DIR / f"{n}_{tag}.json", encoding="utf-8"))
-    rows = features(load("matching_results"), load("aggregation_results"), load("prefilter_results"), args.threshold)
+    queries = load_queries(args.corpus)
+    rule_hits = {pid: {t["NCTID"]: conflicts(queries[pid], t.get("inclusion_criteria", "")) for t in trials}
+                 for pid, trials in load_candidates(args.corpus).items()}
+    rows = features(load("matching_results"), load("aggregation_results"), load("prefilter_results"), args.threshold,
+                    rule_hits)
     qrels = load_qrels(args.corpus)
 
     lines = [f"# Analysis: {tag}, prefilter threshold {args.threshold:g}", ""]
@@ -196,7 +205,8 @@ def main():
 
     lines += ["", "## Score tuning (all patients; optimistic)", "",
               "Weights: m matching, r R/100, e E/100, p prefilter/100, noinfo = credit for 'not enough information' "
-              "in inclusion, inc = penalty for a failed inclusion, excl = penalty for an applying exclusion.", "",
+              "in inclusion, inc = penalty for a failed inclusion, excl = penalty for an applying exclusion, "
+              "age / sex = penalty for a clear age / sex conflict found by rules.py.", "",
               "| NDCG@10 | weights |", "|---:|---|"]
     results = grid_search(rows, qrels)
     for score, w in results[:10]:
