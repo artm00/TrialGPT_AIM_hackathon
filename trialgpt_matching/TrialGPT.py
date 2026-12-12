@@ -4,18 +4,11 @@ __author__ = "qiao"
 TrialGPT-Matching main functions.
 """
 
-import json
-from nltk.tokenize import sent_tokenize
-import time
 import os
+import sys
 
-from openai import AzureOpenAI
-
-client = AzureOpenAI(
-	api_version="2023-09-01-preview",
-	azure_endpoint=os.getenv("OPENAI_ENDPOINT"),
-	api_key=os.getenv("OPENAI_API_KEY"),
-)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from trialgpt_common.llm import chat_json  # local OpenAI-compatible model (default: Ollama)
 
 def parse_criteria(criteria):
 	output = ""
@@ -96,23 +89,10 @@ def trialgpt_matching(trial: dict, patient: str, model: str):
 	for inc_exc in ["inclusion", "exclusion"]:
 		system_prompt, user_prompt = get_matching_prompt(trial, inc_exc, patient)
 	
-		messages = [
-			{"role": "system", "content": system_prompt},
-			{"role": "user", "content": user_prompt},
-		]
-
-		response = client.chat.completions.create(
-			model=model,
-			messages=messages,
-			temperature=0,
-		)
-
-		message = response.choices[0].message.content.strip()
-		message = message.strip("`").strip("json")
-
 		try:
-			results[inc_exc] = json.loads(message)
-		except:
-			results[inc_exc] = message
+			results[inc_exc] = chat_json(model, system_prompt, user_prompt)
+		except ValueError as e:
+			# keep the raw error so the pair is not silently lost
+			results[inc_exc] = str(e)
 
 	return results

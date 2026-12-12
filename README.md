@@ -5,6 +5,36 @@ Clinical trials are often hindered by the challenge of patient recruitment. In t
 
 ![image](https://github.com/user-attachments/assets/66b01b03-1871-4ccc-be05-10e17e077370)
 
+## Local pipeline (AIM hackathon)
+
+This fork runs TrialGPT-Matching and TrialGPT-Ranking with a **local** LLM instead of Azure OpenAI,
+so no patient data leaves the machine. Any OpenAI-compatible local server works (Ollama, LM Studio,
+llama.cpp server, vLLM).
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements-local.txt   # Linux/macOS: .venv/bin/python
+
+# 1. start a local model, e.g. with Ollama
+ollama pull qwen2.5:7b
+
+# 2. optional: point to another server (default: Ollama on localhost)
+#    export LLM_BASE_URL=http://localhost:1234/v1     # LM Studio
+
+# 3. queries -> matching -> aggregation -> ranking -> NDCG@10 / P@10
+python run_pipeline.py sigir qwen2.5:7b --patients 3 --trials 5   # quick test
+python run_pipeline.py trec_2021 qwen2.5:7b                       # full development cohort
+```
+
+What changed compared to the original code:
+- `trialgpt_common/llm.py`: one client for a local OpenAI-compatible server, JSON output enforced and parsed robustly.
+- `trialgpt_common/data.py`: patients from `queries.jsonl`; candidate trials from `retrieved_trials.json` with the
+  label groups `"0"/"1"/"2"` **merged and shuffled** (the grouping reveals the answer); trial info from the same file,
+  so `trial_info.json`, `beir` and `nltk` are no longer needed.
+- Results are keyed `{patient_id: {trial_id: ...}}` (no label), cached in `results/`, so interrupted runs resume.
+- `rank_results.py` writes a run file; `trialgpt_ranking/evaluate.py` computes NDCG@10 and P@10.
+- `trec_2022` is the final test cohort: `run_pipeline.py` asks before running it. Develop on `sigir` and `trec_2021`.
+
 ## Configuration
 
 To run TrialGPT, one needs to first set up the OpenAI API either directly through OpenAI or through Microsoft Azure. Here we use Microsoft Azure because it is compliant with Health Insurance Portability and Accountability Act (HIPAA). Please set the enviroment variables accordingly:

@@ -4,18 +4,11 @@ __author__ = "qiao"
 TrialGPT-Ranking main functions.
 """
 
-import json
-from nltk.tokenize import sent_tokenize
-import time
 import os
+import sys
 
-from openai import AzureOpenAI
-
-client = AzureOpenAI(
-	api_version="2023-09-01-preview",
-	azure_endpoint=os.getenv("OPENAI_ENDPOINT"),
-	api_key=os.getenv("OPENAI_API_KEY"),
-)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from trialgpt_common.llm import chat_json  # local OpenAI-compatible model (default: Ollama)
 
 def convert_criteria_pred_to_string(
 		prediction: dict,
@@ -43,6 +36,9 @@ def convert_criteria_pred_to_string(
 			idx2criterion[str(idx)] = criterion
 			idx += 1
 
+		if not isinstance(prediction.get(inc_exc), dict):
+			continue
+
 		for idx, info in enumerate(prediction[inc_exc].items()):
 			criterion_idx, preds = info
 
@@ -51,7 +47,7 @@ def convert_criteria_pred_to_string(
 
 			criterion = idx2criterion[criterion_idx]
 
-			if len(preds) != 3:
+			if not isinstance(preds, list) or len(preds) != 3:
 				continue
 
 			output += f"{inc_exc} criterion {idx}: {criterion}\n"
@@ -103,18 +99,6 @@ def trialgpt_aggregation(patient: str, trial_results: dict, trial_info: dict, mo
 			trial_info
 	)   
 
-	messages = [
-		{"role": "system", "content": system_prompt},
-		{"role": "user", "content": user_prompt}
-	]
-
-	response = client.chat.completions.create(
-		model=model,
-		messages=messages,
-		temperature=0,
-	)
-	result = response.choices[0].message.content.strip()
-	result = result.strip("`").strip("json")
-	result = json.loads(result)
+	result = chat_json(model, system_prompt, user_prompt)
 
 	return result

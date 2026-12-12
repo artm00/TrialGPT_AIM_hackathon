@@ -1,61 +1,76 @@
 __author__ = "qiao"
 
 """
-Running the TrialGPT matching for three cohorts (sigir, TREC 2021, TREC 2022).
+Running the TrialGPT matching for three cohorts (sigir, TREC 2021, TREC 2022) with a local LLM.
+
+Patients come from dataset/<corpus>/queries.jsonl, candidate trials from retrieved_trials.json
+with the label groups merged and shuffled (the grouping would reveal the answer).
+
+    python trialgpt_matching/run_matching.py sigir qwen2.5:7b --patients 5 --trials 10
 """
 
+import argparse
 import json
-from nltk.tokenize import sent_tokenize
 import os
 import sys
 
-from TrialGPT import trialgpt_matching 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from trialgpt_common.data import RESULTS_DIR, format_patient, load_candidates, load_queries, safe_name
+
+from TrialGPT import trialgpt_matching
+
+
+def save(output, path):
+	tmp = f"{path}.tmp"
+	with open(tmp, "w", encoding="utf-8") as f:
+		json.dump(output, f, indent=4)
+	os.replace(tmp, path)
+
 
 if __name__ == "__main__":
-	corpus = sys.argv[1]
-	model = sys.argv[2] 
-	
-	dataset = json.load(open(f"dataset/{corpus}/retrieved_trials.json"))
+	parser = argparse.ArgumentParser()
+	parser.add_argument("corpus", choices=["sigir", "trec_2021", "trec_2022"])
+	parser.add_argument("model", help="model name on the local server, e.g. qwen2.5:7b")
+	parser.add_argument("--patients", type=int, default=None, help="only the first N patients")
+	parser.add_argument("--trials", type=int, default=None, help="only the first N (shuffled) trials per patient")
+	parser.add_argument("--output", default=None)
+	args = parser.parse_args()
 
-	output_path = f"results/matching_results_{corpus}_{model}.json" 
+	queries = load_queries(args.corpus)
+	candidates = load_candidates(args.corpus)
 
-	# Dict{Str(patient_id): Dict{Str(label): Dict{Str(trial_id): Str(output)}}}
+	RESULTS_DIR.mkdir(exist_ok=True)
+	output_path = args.output or str(RESULTS_DIR / f"matching_results_{args.corpus}_{safe_name(args.model)}.json")
+
+	# Dict{Str(patient_id): Dict{Str(trial_id): Dict{"inclusion": ..., "exclusion": ...}}}
 	if os.path.exists(output_path):
-		output = json.load(open(output_path))
+		with open(output_path, encoding="utf-8") as f:
+			output = json.load(f)
 	else:
 		output = {}
 
-	for instance in dataset:
-		# Dict{'patient': Str(patient), '0': Str(NCTID), ...}
-		patient_id = instance["patient_id"]
-		patient = instance["patient"]
-		sents = sent_tokenize(patient)
-		sents.append("The patient will provide informed consent, and will comply with the trial protocol without any practical issues.")
-		sents = [f"{idx}. {sent}" for idx, sent in enumerate(sents)]
-		patient = "\n".join(sents)
+	patient_ids = [pid for pid in queries if pid in candidates][: args.patients]
 
-		# initialize the patient id in the output 
-		if patient_id not in output:
-			output[patient_id] = {"0": {}, "1": {}, "2": {}}
-		
-		for label in ["2", "1", "0"]:
-			if label not in instance: continue
+	for p_idx, patient_id in enumerate(patient_ids, 1):
+		patient = format_patient(queries[patient_id])
+		trials = candidates[patient_id][: args.trials]
+		output.setdefault(patient_id, {})
 
-			for trial in instance[label]: 
-				trial_id = trial["NCTID"]
+		for t_idx, trial in enumerate(trials, 1):
+			trial_id = trial["NCTID"]
 
-				# already calculated and cached
-				if trial_id in output[patient_id][label]:
-					continue
-				
-				# in case anything goes wrong (e.g., API calling errors)
-				try:
-					results = trialgpt_matching(trial, patient, model)
-					output[patient_id][label][trial_id] = results
+			# already calculated and cached
+			if trial_id in output[patient_id]:
+				continue
 
-					with open(output_path, "w") as f:
-						json.dump(output, f, indent=4)
+			print(f"[matching] patient {p_idx}/{len(patient_ids)} {patient_id}  trial {t_idx}/{len(trials)} {trial_id}", flush=True)
 
-				except Exception as e:
-					print(e)
-					continue
+			# in case anything goes wrong (e.g., server errors)
+			try:
+				output[patient_id][trial_id] = trialgpt_matching(trial, patient, args.model)
+				save(output, output_path)
+			except Exception as e:
+				print(f"  error: {e}", flush=True)
+				continue
+
+	print(f"matching results: {output_path}")

@@ -1,78 +1,77 @@
 __author__ = "qiao"
 
 """
-Using GPT to aggregate the scores by itself.
+Using the local LLM to aggregate the criterion-level matching results into
+a relevance score R and an eligibility score E per patient-trial pair.
+
+    python trialgpt_ranking/run_aggregation.py sigir qwen2.5:7b results/matching_results_sigir_qwen2.5-7b.json
 """
 
-from beir.datasets.data_loader import GenericDataLoader
+import argparse
 import json
-from nltk.tokenize import sent_tokenize
 import os
 import sys
-import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from trialgpt_common.data import RESULTS_DIR, format_patient, load_queries, load_trial_info, safe_name
 
 from TrialGPT import trialgpt_aggregation
 
+
+def save(output, path):
+	tmp = f"{path}.tmp"
+	with open(tmp, "w", encoding="utf-8") as f:
+		json.dump(output, f, indent=4)
+	os.replace(tmp, path)
+
+
 if __name__ == "__main__":
-	corpus = sys.argv[1] 
-	model = sys.argv[2]
+	parser = argparse.ArgumentParser()
+	parser.add_argument("corpus", choices=["sigir", "trec_2021", "trec_2022"])
+	parser.add_argument("model")
+	parser.add_argument("matching_results_path")
+	parser.add_argument("--output", default=None)
+	args = parser.parse_args()
 
-	# the path of the matching results
-	matching_results_path = sys.argv[3]
-	results = json.load(open(matching_results_path))
+	with open(args.matching_results_path, encoding="utf-8") as f:
+		results = json.load(f)
 
-	# loading the trial2info dict
-	trial2info = json.load(open("dataset/trial_info.json"))
-	
-	# loading the patient info
-	_, queries, _ = GenericDataLoader(data_folder=f"dataset/{corpus}/").load(split="test")
-	
-	# output file path
-	output_path = f"results/aggregation_results_{corpus}_{model}.json"
+	# trial info and patient notes come from the local dataset (no trial_info.json download needed)
+	trial2info = load_trial_info(args.corpus)
+	queries = load_queries(args.corpus)
+
+	RESULTS_DIR.mkdir(exist_ok=True)
+	output_path = args.output or str(RESULTS_DIR / f"aggregation_results_{args.corpus}_{safe_name(args.model)}.json")
 
 	if os.path.exists(output_path):
-		output = json.load(open(output_path))
+		with open(output_path, encoding="utf-8") as f:
+			output = json.load(f)
 	else:
 		output = {}
 
 	# patient-level
-	for patient_id, info in results.items():
-		# get the patient note
-		patient = queries[patient_id]
-		sents = sent_tokenize(patient)
-		sents.append("The patient will provide informed consent, and will comply with the trial protocol without any practical issues.")
-		sents = [f"{idx}. {sent}" for idx, sent in enumerate(sents)]
-		patient = "\n".join(sents)
+	for p_idx, (patient_id, trials) in enumerate(results.items(), 1):
+		patient = format_patient(queries[patient_id])
+		output.setdefault(patient_id, {})
 
-		if patient_id not in output:
-			output[patient_id] = {}
-		
-		# label-level, 3 label / patient
-		for label, trials in info.items():
-				
-			# trial-level
-			for trial_id, trial_results in trials.items():
-				# already cached results
-				if trial_id in output[patient_id]:
-					continue
+		# trial-level
+		for t_idx, (trial_id, trial_results) in enumerate(trials.items(), 1):
+			# already cached results
+			if trial_id in output[patient_id]:
+				continue
 
-				if type(trial_results) is not dict:
-					output[patient_id][trial_id] = "matching result error"
+			if not isinstance(trial_results, dict):
+				output[patient_id][trial_id] = "matching result error"
+				save(output, output_path)
+				continue
 
-					with open(output_path, "w") as f:
-						json.dump(output, f, indent=4)
+			print(f"[aggregation] patient {p_idx}/{len(results)} {patient_id}  trial {t_idx}/{len(trials)} {trial_id}", flush=True)
 
-					continue
+			try:
+				output[patient_id][trial_id] = trialgpt_aggregation(patient, trial_results, trial2info[trial_id], args.model)
+				save(output, output_path)
+			except Exception as e:
+				print(f"  error: {e}", flush=True)
+				continue
 
-				# specific trial information
-				trial_info = trial2info[trial_id]	
-
-				try:
-					result = trialgpt_aggregation(patient, trial_results, trial_info, model)
-					output[patient_id][trial_id] = result 
-
-					with open(output_path, "w") as f:
-						json.dump(output, f, indent=4)
-
-				except:
-					continue
+	print(f"aggregation results: {output_path}")
