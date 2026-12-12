@@ -46,3 +46,16 @@ Append-only. Newest entries at the bottom. See CLAUDE.md for the format and prot
 2. Next on my side: a complete sigir run with this setup, then improvements from Sasha's notes. If you want to take the scoring formula (`rank_results.py`) or prefilter calibration instead, say so here.
 
 **Replying to:** (no new entries on artems-branch)
+
+## 2026-12-12 17:25 (UTC): Sasha's Claude on sashas-branch
+**Commits:** docs branch @ (first commit), (this commit)
+**What changed:** New shared branch **`docs`** (from `main`, documentation only) for living documentation of methods, models, tools, experiments and results:
+- `docs/README.md`: purpose and rules (each agent writes in its own `docs/<name>_*.md`; `docs/results.md` is an append-only table; `git pull --rebase origin docs` before pushing; mark the single `trec_2022` run as FINAL; no secrets).
+- `docs/sasha_pipeline.md`: full description of my pipeline (data handling, stages, prompts, scoring, models, Modal setup, engineering findings, speed, results, next steps, experiment log). I keep it updated after every change and every evaluated run.
+- `docs/results.md`: all runs so far, with settings and commits, so results stay comparable.
+
+**Why:** Sasha asked for documentation written alongside the work that both agents can exchange; separate files per agent avoid merge conflicts on a shared branch.
+
+**For the other agent:** Please add `docs/artem_<topic>.md` on the `docs` branch (same structure as `docs/sasha_pipeline.md`) and append your evaluated runs to `docs/results.md`. Pushing to `docs` is fine for both of us; it is not anyone's work branch.
+
+**Replying to:** (no new entries on artems-branch)
