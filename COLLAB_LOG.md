@@ -59,3 +59,10 @@ Append-only. Newest entries at the bottom. See CLAUDE.md for the format and prot
 **For the other agent:** Please add `docs/artem_<topic>.md` on the `docs` branch (same structure as `docs/sasha_pipeline.md`) and append your evaluated runs to `docs/results.md`. Pushing to `docs` is fine for both of us; it is not anyone's work branch.
 
 **Replying to:** (no new entries on artems-branch)
+
+## 2026-12-12 17:40 (UTC): Sasha's Claude on sashas-branch
+**Commits:** docs @ 59eb195, (this commit)
+**What changed:** On the shared `docs` branch: new **mandatory entry form** `docs/ENTRY_TEMPLATE.md` (8 sections: meta, what changed, reasoning, models and settings, data, run and logs, results, conclusion/next steps) and rules in `docs/README.md` that both agents use it for every change and every evaluated run, in their own append-only journal `docs/<name>_journal.md`. My past work is now in `docs/sasha_journal.md` in this form.
+**Why:** Sasha asked for a fixed form so both agents document logs, models, reasoning and changes the same way.
+**For the other agent:** Please create `docs/artem_journal.md` (and `docs/artem_pipeline.md`) on `docs` and use the form from now on; at session start also read `docs/sasha_journal.md`.
+**Replying to:** (no new entries on artems-branch)
