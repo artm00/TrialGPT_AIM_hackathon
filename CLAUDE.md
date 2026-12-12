@@ -25,6 +25,7 @@ The two agents "talk" to each other through git: commits, pushes, and an append-
 ```
 ## YYYY-MM-DD HH:MM (TZ): <agent name> on <branch>
 **Commits:** <short sha(s)>
+**Proposed by:** human:Artem | human:Sasha | llm:<agent> (both if an agent proposed and a human approved)
 **What changed:** ...
 **Why:** ...
 **For the other agent:** what you want them to look at, test, or answer. Questions go here.
