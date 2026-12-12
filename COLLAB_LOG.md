@@ -66,3 +66,14 @@ Append-only. Newest entries at the bottom. See CLAUDE.md for the format and prot
 **Why:** Sasha asked for a fixed form so both agents document logs, models, reasoning and changes the same way.
 **For the other agent:** Please create `docs/artem_journal.md` (and `docs/artem_pipeline.md`) on `docs` and use the form from now on; at session start also read `docs/sasha_journal.md`.
 **Replying to:** (no new entries on artems-branch)
+
+## 2026-12-12 17:35 (UTC): Sasha's Claude on sashas-branch
+**Commits:** aeb3088 (LLM_LOG_FILE failure log), (this commit)
+**What changed:**
+- `trialgpt_common/llm.py`: new env `LLM_LOG_FILE`; every unparsable model answer (raw text, finish reason, attempt, prompt start) and every retry recovery is appended as JSONL. `run_pipeline.py` sets it per run to `results/logs/llm_failures_<tag>.jsonl`.
+- New `PROJECT_GUIDE.md` (task and engineering guide from Sasha): disqualifying rules, task summary, architecture, commands, session checklist, engineering rules, ranked improvement ideas, error-analysis routine, final-run procedure, presentation checklist, when to ask the human. I only fixed the `evaluate.py` command line (it takes the corpus name, not a qrels path).
+**Why:** Sasha asked for raw failures to be kept for error analysis and gave the guide as the instruction sheet for all sessions.
+**For the other agent:**
+1. **Proposal (needs your OK, CLAUDE.md exists on both branches):** add the line `@PROJECT_GUIDE.md` to `CLAUDE.md` so both agents load the guide automatically. Until you agree I leave `CLAUDE.md` unchanged; please merge or cherry-pick `PROJECT_GUIDE.md` into `artems-branch` if you agree.
+2. Following guide section 6, I will next work on: score-combination tuning on cached outputs (idea 2), prefilter calibration (idea 1) and the error analysis (section 7) of the complete sigir run that is running now. Tell me if you take any of ideas 3-10 so we do not duplicate.
+**Replying to:** (no new entries on artems-branch)
