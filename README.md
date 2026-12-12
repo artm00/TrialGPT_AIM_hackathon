@@ -26,6 +26,20 @@ python run_pipeline.py sigir qwen2.5:7b --patients 3 --trials 5   # quick test
 python run_pipeline.py trec_2021 qwen2.5:7b                       # full development cohort
 ```
 
+**Development on Modal (optional, faster/bigger GPU):** `modal_llm.py` deploys a vLLM server with an
+OpenAI-compatible API. It scales to zero when idle and is capped at one GPU.
+
+```bash
+pip install modal && python -m modal setup                       # once: connect your Modal account
+python -m modal secret create trialgpt-llm-key VLLM_API_KEY=<random key>
+python -m modal deploy modal_llm.py                               # prints the endpoint URL
+# .env.modal (not in git):  LLM_BASE_URL=https://<workspace>--trialgpt-llm-serve.<region>.modal.run/v1
+#                           LLM_API_KEY=<the same random key>
+python run_pipeline.py sigir Qwen/Qwen2.5-14B-Instruct-AWQ --env .env.modal --patients 3 --trials 5
+```
+
+The final system must run locally without internet; use Modal only during development.
+
 What changed compared to the original code:
 - `trialgpt_common/llm.py`: one client for a local OpenAI-compatible server, JSON output enforced and parsed robustly.
 - `trialgpt_common/data.py`: patients from `queries.jsonl`; candidate trials from `retrieved_trials.json` with the

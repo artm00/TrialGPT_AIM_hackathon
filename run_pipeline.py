@@ -2,11 +2,13 @@
 
     python run_pipeline.py sigir qwen2.5:7b --patients 3 --trials 5     # quick test
     python run_pipeline.py trec_2021 qwen2.5:7b                         # full cohort
+    python run_pipeline.py sigir Qwen/Qwen2.5-14B-Instruct-AWQ --env .env.modal   # Modal endpoint
 
 Results are cached in results/, so an interrupted run continues where it stopped.
 """
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -28,7 +30,16 @@ if __name__ == "__main__":
     parser.add_argument("--patients", type=int)
     parser.add_argument("--trials", type=int)
     parser.add_argument("--no-eval", action="store_true")
+    parser.add_argument("--env", help="file with LLM_BASE_URL / LLM_API_KEY lines, e.g. .env.modal")
     args = parser.parse_args()
+
+    if args.env:
+        with open(args.env, encoding="utf-8") as f:
+            for line in f:
+                if "=" in line and not line.lstrip().startswith("#"):
+                    key, value = line.strip().split("=", 1)
+                    os.environ[key] = value
+        print(f"using LLM endpoint {os.environ.get('LLM_BASE_URL')}")
 
     if args.corpus == "trec_2022":
         answer = input("trec_2022 is the final test cohort. Run it now (only once, at the end)? [y/N] ")

@@ -3,7 +3,10 @@
 Configure with environment variables:
     LLM_BASE_URL  default http://localhost:11434/v1  (Ollama)
     LLM_API_KEY   default "local" (local servers ignore it)
+    LLM_HEADERS   optional JSON with extra HTTP headers, e.g. for a Modal endpoint with proxy auth:
+                  {"Modal-Key": "wk-...", "Modal-Secret": "ws-..."}
 No patient data leaves the machine as long as LLM_BASE_URL points to localhost.
+A remote endpoint (e.g. Modal) is fine for development, but the final system must run locally.
 """
 
 import json
@@ -14,6 +17,7 @@ from openai import OpenAI
 
 BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")
 API_KEY = os.getenv("LLM_API_KEY", "local")
+HEADERS = json.loads(os.getenv("LLM_HEADERS") or "{}")
 
 _client = None
 
@@ -21,7 +25,7 @@ _client = None
 def get_client():
     global _client
     if _client is None:
-        _client = OpenAI(base_url=BASE_URL, api_key=API_KEY, timeout=600)
+        _client = OpenAI(base_url=BASE_URL, api_key=API_KEY, timeout=600, default_headers=HEADERS or None)
     return _client
 
 
