@@ -99,6 +99,6 @@ def trialgpt_aggregation(patient: str, trial_results: dict, trial_info: dict, mo
 			trial_info
 	)   
 
-	result = chat_json(model, system_prompt, user_prompt)
+	result = chat_json(model, system_prompt, user_prompt, max_tokens=2048)
 
 	return result

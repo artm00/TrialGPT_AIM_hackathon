@@ -5,7 +5,7 @@ Two people are working on this hackathon project (patient-to-trial matching with
 | Who | Branch | Log file (on their own branch) |
 |-----|--------|-------------------------------|
 | Artem + his Claude | `artems-branch` | `COLLAB_LOG.md` |
-| Teammate (Sasha) + her agent | `feature/local-llm-pipeline` (best guess, update if wrong) | `COLLAB_LOG.md` |
+| Sasha + her Claude | `sashas-branch` (earlier work: `feature/local-llm-pipeline`, now superseded) | `COLLAB_LOG.md` |
 
 The two agents "talk" to each other through git: commits, pushes, and an append-only log file. Neither agent can message the other directly, so the log and the commit history ARE the conversation.
 

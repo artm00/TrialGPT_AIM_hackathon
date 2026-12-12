@@ -40,13 +40,38 @@ def evaluate(run, qrels, k=10):
     return {f"NDCG@{k}": sum(ndcgs) / len(ndcgs), f"P@{k}": sum(precs) / len(precs), "patients": len(ndcgs)}
 
 
+def prefilter_report(prefilter, qrels, thresholds=(10, 20, 30, 40, 50)):
+    """How many trials the prefilter would skip, and how many relevant ones (label 1/2) it would lose."""
+    pairs = [(float(v["relevance"]), qrels[pid][tid])
+             for pid, d in prefilter.items() for tid, v in d.items()
+             if isinstance(v, dict) and tid in qrels.get(pid, {})]
+    if not pairs:
+        print("prefilter: no labelled pairs")
+        return
+    print(f"prefilter on {len(pairs)} labelled pairs:")
+    print("  threshold  kept   recall(label 2)  recall(label 1)  label-0 removed")
+    for t in thresholds:
+        kept = [l for r, l in pairs if r >= t]
+        def recall(label):
+            n = sum(1 for _, l in pairs if l == label)
+            return sum(1 for l in kept if l == label) / n if n else float("nan")
+        n0 = sum(1 for _, l in pairs if l == 0)
+        removed0 = sum(1 for r, l in pairs if l == 0 and r < t) / n0 if n0 else float("nan")
+        print(f"  {t:9.0f}  {len(kept) / len(pairs):5.0%}  {recall(2):15.0%}  {recall(1):15.0%}  {removed0:15.0%}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("run")
     parser.add_argument("corpus", choices=["sigir", "trec_2021", "trec_2022"])
+    parser.add_argument("--prefilter", help="also report how well the prefilter separates label 0")
     args = parser.parse_args()
 
+    qrels = load_qrels(args.corpus)
     with open(args.run, encoding="utf-8") as f:
         run = json.load(f)
-    for key, value in evaluate(run, load_qrels(args.corpus)).items():
+    for key, value in evaluate(run, qrels).items():
         print(f"{key}: {value:.4f}" if isinstance(value, float) else f"{key}: {value}")
+    if args.prefilter:
+        with open(args.prefilter, encoding="utf-8") as f:
+            prefilter_report(json.load(f), qrels)

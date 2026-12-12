@@ -28,7 +28,8 @@ image = (
     modal.Image.debian_slim(python_version="3.12")
     # transformers pinned: newer versions break vllm 0.8.5's tokenizer cache
     .pip_install("vllm==0.8.5", "transformers==4.51.3", "huggingface_hub[hf_transfer]")
-    .env({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
+    # V0 engine: the V1 engine of vllm 0.8.5 produced garbage output with AWQ under parallel load
+    .env({"HF_HUB_ENABLE_HF_TRANSFER": "1", "VLLM_USE_V1": "0"})
 )
 
 hf_cache = modal.Volume.from_name("trialgpt-hf-cache", create_if_missing=True)

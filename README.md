@@ -40,6 +40,13 @@ python run_pipeline.py sigir Qwen/Qwen2.5-14B-Instruct-AWQ --env .env.modal --pa
 
 The final system must run locally without internet; use Modal only during development.
 
+**Speed options** (`run_pipeline.py`):
+- `--workers N`: N requests in parallel. Use 1 for Ollama on one GPU, 8-32 for a vLLM server such as Modal.
+- `--prefilter [--threshold 20]`: stage 1, one short relevance call per trial (`trialgpt_matching/prefilter.py`).
+  Criterion matching runs only on trials with relevance >= threshold; skipped trials stay in the ranking, at the bottom.
+  `evaluate.py --prefilter FILE` shows, per threshold, how many trials are skipped and how many label-1/2 trials would be lost,
+  so the threshold can be chosen on the development cohorts.
+
 What changed compared to the original code:
 - `trialgpt_common/llm.py`: one client for a local OpenAI-compatible server, JSON output enforced and parsed robustly.
 - `trialgpt_common/data.py`: patients from `queries.jsonl`; candidate trials from `retrieved_trials.json` with the

@@ -86,8 +86,15 @@ def get_agg_score(assessment):
 	return score
 
 
-def rank(matching_results, agg_results, verbose=False):
-	"""Return {patient_id: {trial_id: score}}."""
+FILTERED_OFFSET = -10  # below any matched trial (matched scores are >= -3)
+
+
+def rank(matching_results, agg_results, verbose=False, prefilter=None, threshold=None):
+	"""Return {patient_id: {trial_id: score}}.
+
+	Trials that the prefilter skipped (relevance < threshold, or not matched) are kept in the
+	ranking below all matched trials, ordered by their prefilter relevance.
+	"""
 	run = {}
 	for patient_id, trial2results in matching_results.items():
 		trial2score = {}
@@ -105,6 +112,15 @@ def rank(matching_results, agg_results, verbose=False):
 			trial2score[trial_id] = matching_score + agg_score
 
 		run[patient_id] = trial2score
+
+	for patient_id, trial2pre in (prefilter or {}).items():
+		trial2score = run.setdefault(patient_id, {})
+		for trial_id, pre in trial2pre.items():
+			if not isinstance(pre, dict):
+				continue
+			below = threshold is not None and float(pre.get("relevance", 0)) < threshold
+			if below or trial_id not in trial2score:
+				trial2score[trial_id] = FILTERED_OFFSET + float(pre.get("relevance", 0)) / 100
 	return run
 
 
@@ -113,6 +129,8 @@ if __name__ == "__main__":
 	parser.add_argument("matching_results_path")
 	parser.add_argument("agg_results_path")
 	parser.add_argument("--output", default=None, help="run file path (default: next to the aggregation results)")
+	parser.add_argument("--prefilter", default=None, help="prefilter results: skipped trials are ranked last")
+	parser.add_argument("--threshold", type=float, default=None, help="with --prefilter: rank trials below it last")
 	parser.add_argument("--quiet", action="store_true")
 	args = parser.parse_args()
 
@@ -121,7 +139,12 @@ if __name__ == "__main__":
 	with open(args.agg_results_path, encoding="utf-8") as f:
 		agg_results = json.load(f)
 
-	run = rank(matching_results, agg_results, verbose=not args.quiet)
+	prefilter = None
+	if args.prefilter:
+		with open(args.prefilter, encoding="utf-8") as f:
+			prefilter = json.load(f)
+
+	run = rank(matching_results, agg_results, verbose=not args.quiet, prefilter=prefilter, threshold=args.threshold)
 
 	if not args.quiet:
 		for patient_id, trial2score in run.items():

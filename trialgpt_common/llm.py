@@ -5,6 +5,9 @@ Configure with environment variables:
     LLM_API_KEY   default "local" (local servers ignore it)
     LLM_HEADERS   optional JSON with extra HTTP headers, e.g. for a Modal endpoint with proxy auth:
                   {"Modal-Key": "wk-...", "Modal-Secret": "ws-..."}
+    LLM_JSON_MODE default 1: ask the server to force JSON (response_format). Set 0 for vLLM,
+                  whose JSON mode can make a model emit endless whitespace; the prompt asks for JSON anyway.
+    LLM_TIMEOUT   seconds per request, default 300
 No patient data leaves the machine as long as LLM_BASE_URL points to localhost.
 A remote endpoint (e.g. Modal) is fine for development, but the final system must run locally.
 """
@@ -18,6 +21,8 @@ from openai import OpenAI
 BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")
 API_KEY = os.getenv("LLM_API_KEY", "local")
 HEADERS = json.loads(os.getenv("LLM_HEADERS") or "{}")
+JSON_MODE = os.getenv("LLM_JSON_MODE", "1") != "0"
+TIMEOUT = float(os.getenv("LLM_TIMEOUT", "300"))
 
 _client = None
 
@@ -25,39 +30,64 @@ _client = None
 def get_client():
     global _client
     if _client is None:
-        _client = OpenAI(base_url=BASE_URL, api_key=API_KEY, timeout=600, default_headers=HEADERS or None)
+        _client = OpenAI(base_url=BASE_URL, api_key=API_KEY, timeout=TIMEOUT, max_retries=1,
+                         default_headers=HEADERS or None)
     return _client
 
 
 def parse_json(text: str):
-    """Extract the JSON object from a model answer (handles ```json fences and extra prose)."""
-    text = text.strip()
-    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
+    """Extract the JSON object from a model answer.
+
+    Handles ```json fences, prose around the JSON, and answers with a broken object followed by
+    a valid one: returns the first complete JSON object that parses, else the last one tried fails.
+    """
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
     try:
         return json.loads(text)
-    except json.JSONDecodeError:
-        start, end = text.find("{"), text.rfind("}")
-        if start != -1 and end > start:
-            return json.loads(text[start : end + 1])
-        raise
+    except json.JSONDecodeError as first_error:
+        decoder = json.JSONDecoder()
+        for match in re.finditer(r"\{", text):
+            try:
+                obj, _ = decoder.raw_decode(text, match.start())
+            except json.JSONDecodeError:
+                continue
+            if isinstance(obj, dict) and obj:
+                return obj
+        raise first_error
 
 
-def chat_json(model: str, system_prompt: str, user_prompt: str, temperature: float = 0.0):
+def chat_json(model: str, system_prompt: str, user_prompt: str, temperature: float = 0.0,
+              max_tokens: int = 4096, retries: int = 1):
     """Send one chat request and return the parsed JSON answer.
 
-    Raises ValueError (with the raw text) if the answer is not valid JSON.
+    max_tokens caps the answer, so a model that never stops cannot block a worker.
+    If the answer is not valid JSON, the model is asked once more (retries) for only the JSON.
+    Raises ValueError (with the raw text) if it still fails.
     """
-    response = get_client().chat.completions.create(
-        model=model,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-        temperature=temperature,
-        response_format={"type": "json_object"},
-    )
-    text = response.choices[0].message.content or ""
-    try:
-        return parse_json(text)
-    except json.JSONDecodeError as e:
-        raise ValueError(f"model did not return valid JSON: {text[:300]!r}") from e
+    kwargs = {"response_format": {"type": "json_object"}} if JSON_MODE else {}
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+    for attempt in range(retries + 1):
+        response = get_client().chat.completions.create(
+            model=model,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            **kwargs,
+        )
+        choice = response.choices[0]
+        text = choice.message.content or ""
+        try:
+            return parse_json(text)
+        except json.JSONDecodeError:
+            cut = choice.finish_reason == "length"
+            if attempt == retries:
+                note = " (cut off at max_tokens)" if cut else ""
+                raise ValueError(f"model did not return valid JSON{note}: {text[:300]!r}")
+            # ask again: keep the question, demand only the JSON (drop a cut-off answer entirely)
+            messages = messages[:2] + ([] if cut else [{"role": "assistant", "content": text}]) + [
+                {"role": "user", "content": "Output only the JSON dict in the exact format requested, "
+                                            "with short explanations and no other text."}
+            ]
