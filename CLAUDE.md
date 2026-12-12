@@ -5,7 +5,9 @@ Two people are working on this hackathon project (patient-to-trial matching with
 | Who | Branch | Log file (on their own branch) |
 |-----|--------|-------------------------------|
 | Artem + his Claude | `artems-branch` | `COLLAB_LOG.md` |
-| Teammate (Sasha) + her agent | `feature/local-llm-pipeline` (best guess, update if wrong) | `COLLAB_LOG.md` |
+| Teammate (Sasha) + her agent | `sashas-branch` (replaced `feature/local-llm-pipeline`) | `COLLAB_LOG.md` |
+
+Shared documentation lives on the doc-only branch `docs`: journals (`docs/<name>_journal.md`, form in `docs/ENTRY_TEMPLATE.md`), the shared results table `docs/results.md`, and per-run log folders under `docs/logs/<name>/` (rules in `docs/LOGGING.md`, helper `docs/tools/log_run.py`). Follow `docs/README.md` there; work on it in a separate worktree.
 
 The two agents "talk" to each other through git: commits, pushes, and an append-only log file. Neither agent can message the other directly, so the log and the commit history ARE the conversation.
 
@@ -39,6 +41,7 @@ git fetch origin
 git log --oneline <your-branch>..origin/<their-branch>      # their new commits
 git diff <your-branch>...origin/<their-branch> --stat        # what files they touched
 git show origin/<their-branch>:COLLAB_LOG.md | tail -60      # their latest notes
+git log --oneline -10 origin/docs                            # docs/journal/results updates
 ```
 
 Then:
