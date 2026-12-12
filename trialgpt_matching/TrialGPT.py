@@ -9,13 +9,21 @@ from nltk.tokenize import sent_tokenize
 import time
 import os
 
-from openai import AzureOpenAI
+from openai import AzureOpenAI, OpenAI
 
-client = AzureOpenAI(
-	api_version="2023-09-01-preview",
-	azure_endpoint=os.getenv("OPENAI_ENDPOINT"),
-	api_key=os.getenv("OPENAI_API_KEY"),
-)
+# Local/open-weight models: set OPENAI_BASE_URL (e.g. the Modal vLLM endpoint + "/v1")
+# and OPENAI_API_KEY. Otherwise fall back to the original Azure OpenAI setup.
+if os.getenv("OPENAI_BASE_URL"):
+	client = OpenAI(base_url=os.getenv("OPENAI_BASE_URL"), api_key=os.getenv("OPENAI_API_KEY", "EMPTY"), timeout=600)
+	# Qwen3 hybrid reasoning: off by default so the output is plain JSON.
+	EXTRA_BODY = {"chat_template_kwargs": {"enable_thinking": os.getenv("ENABLE_THINKING", "0") == "1"}}
+else:
+	client = AzureOpenAI(
+		api_version="2023-09-01-preview",
+		azure_endpoint=os.getenv("OPENAI_ENDPOINT"),
+		api_key=os.getenv("OPENAI_API_KEY"),
+	)
+	EXTRA_BODY = None
 
 def parse_criteria(criteria):
 	output = ""
@@ -105,9 +113,12 @@ def trialgpt_matching(trial: dict, patient: str, model: str):
 			model=model,
 			messages=messages,
 			temperature=0,
+			extra_body=EXTRA_BODY,
 		)
 
 		message = response.choices[0].message.content.strip()
+		if "</think>" in message:
+			message = message.split("</think>", 1)[1].strip()
 		message = message.strip("`").strip("json")
 
 		try:
