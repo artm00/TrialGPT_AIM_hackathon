@@ -69,4 +69,9 @@ def run_cached(tasks, fn, cache, path, workers=1, label="llm", save_every=20):
     with lock:
         save_cache(cache, path)
     print(f"[{label}] finished: {done} new, {errors} errors, {time.time() - start:.0f} s", flush=True)
+    max_rate = float(os.getenv("MAX_ERROR_RATE", "0.05"))
+    if total and errors / total > max_rate:
+        # stop the pipeline instead of building the next stage on missing results; a rerun resumes from the cache
+        raise SystemExit(f"[{label}] {errors}/{total} pairs failed (> {max_rate:.0%}); stopping. "
+                         f"Rerun the same command to retry only the failed pairs.")
     return cache

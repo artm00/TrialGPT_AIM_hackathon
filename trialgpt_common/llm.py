@@ -8,6 +8,9 @@ Configure with environment variables:
     LLM_JSON_MODE default 1: ask the server to force JSON (response_format). Set 0 for vLLM,
                   whose JSON mode can make a model emit endless whitespace; the prompt asks for JSON anyway.
     LLM_TIMEOUT   seconds per request, default 300
+    LLM_NET_WAIT  seconds to keep retrying a request after connection errors / 5xx / timeouts,
+                  default 600 (backoff 15, 30, 60, 120, 120, ... s), so a short network drop does not
+                  turn every remaining pair into an error
     LLM_LOG_FILE  optional JSONL file: every unparsable answer (raw text, finish reason, attempt, prompt)
                   is appended there, also when the retry recovers it. run_pipeline.py sets it per run.
 No patient data leaves the machine as long as LLM_BASE_URL points to localhost.
@@ -20,6 +23,7 @@ import re
 import threading
 import time
 
+import openai
 from openai import OpenAI
 
 BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")
@@ -28,6 +32,24 @@ HEADERS = json.loads(os.getenv("LLM_HEADERS") or "{}")
 JSON_MODE = os.getenv("LLM_JSON_MODE", "1") != "0"
 TIMEOUT = float(os.getenv("LLM_TIMEOUT", "300"))
 LOG_FILE = os.getenv("LLM_LOG_FILE")
+NET_WAIT = float(os.getenv("LLM_NET_WAIT", "600"))
+
+_RETRYABLE = (openai.APIConnectionError, openai.APITimeoutError, openai.InternalServerError, openai.RateLimitError)
+
+
+def _create_with_retry(**kwargs):
+    """chat.completions.create, waiting out network drops and server restarts (cold starts) up to NET_WAIT s."""
+    waited, delay = 0.0, 15.0
+    while True:
+        try:
+            return get_client().chat.completions.create(**kwargs)
+        except _RETRYABLE as e:
+            if waited >= NET_WAIT:
+                raise
+            log_event({"event": "network_retry", "error": f"{type(e).__name__}: {str(e)[:200]}", "waited_s": waited})
+            time.sleep(delay)
+            waited += delay
+            delay = min(delay * 2, 120.0)
 
 _log_lock = threading.Lock()
 
@@ -88,7 +110,7 @@ def chat_json(model: str, system_prompt: str, user_prompt: str, temperature: flo
         {"role": "user", "content": user_prompt},
     ]
     for attempt in range(retries + 1):
-        response = get_client().chat.completions.create(
+        response = _create_with_retry(
             model=model,
             messages=messages,
             temperature=temperature,

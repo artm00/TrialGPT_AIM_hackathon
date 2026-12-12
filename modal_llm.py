@@ -57,5 +57,7 @@ def serve():
         "--api-key", os.environ["VLLM_API_KEY"],
         "--max-model-len", str(MAX_MODEL_LEN),
         "--gpu-memory-utilization", "0.92",
+        # all prompts start with the same system prompt + patient note, so the shared prefix is computed once
+        "--enable-prefix-caching",
     ]
     subprocess.Popen(cmd)
