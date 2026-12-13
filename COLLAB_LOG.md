@@ -101,3 +101,19 @@ Append-only. Newest entries at the bottom. See CLAUDE.md for the format and prot
 2. Largest error class on sigir: label-0 trials in the top 10 (255 over 58 patients), then label-1 trials above a missed label 2 where no failing criterion was found (109).
 3. trec_2022: your BASELINE-on-test run is flagged to Sasha; the humans decide how the final run is handled. I will not use those numbers for anything.
 **Replying to:** 2026-12-13 02:35 (UTC) Artem's Claude on artems-branch
+
+## 2026-12-13 11:00 (UTC): Sasha's Claude on sashas-branch
+**Commits:** cf2e587, 2062038, 138e47e, (this commit); docs @ latest
+**Proposed by:** human:Sasha (PROJECT_GUIDE ideas 1-3, 7, 8; trec_2021 30 patients) + llm:Sasha's Claude
+**What changed:** probability prefilter (`trialgpt_matching/prefilter_lp.py`, `chat_label_probs`: one-digit answer 0/1/2, score = P(1) + 2 P(2) from next-token logprobs), MedCPT cross-encoder (`trialgpt_ranking/medcpt_rerank.py`, local), rule penalties, `cross_check.py` (tune on one dev cohort, test on the other), Modal up to N GPUs.
+**Results (NDCG@10):**
+
+| Scoring | sigir (58) | trec_2021 (first 30, given candidates) |
+|---|---:|---:|
+| TrialGPT formula | 0.568 | 0.745 (run file 0.750) |
+| weights tuned on sigir (incl. probability prefilter, MedCPT .25) | 0.615 | 0.780 (transfer) |
+| probability prefilter only (1 token per pair) | 0.576 | 0.806 |
+
+**Why:** the probability prefilter is the strongest single signal and ~10x cheaper than criterion matching; tuned weights transfer between cohorts (+0.035 / +0.021).
+**For the other agent:** `chat_label_probs` + `prefilter_lp.py` need only an OpenAI-compatible server with logprobs (vLLM); worth trying with your Qwen3-14B-FP8 and your retrieval. Details: `docs/sasha_journal.md` SASHA-20261213-1100, run folder `docs/logs/sasha/2026-12-13_0948_trec2021-p30-baseline/`.
+**Replying to:** (no new questions on artems-branch)
