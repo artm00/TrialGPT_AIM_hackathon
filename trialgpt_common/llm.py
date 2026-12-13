@@ -156,3 +156,30 @@ def chat_json(model: str, system_prompt: str, user_prompt: str, temperature: flo
                 {"role": "user", "content": "Output only the JSON dict in the exact format requested, "
                                             "with short explanations and no other text."}
             ]
+
+
+def chat_label_probs(model: str, system_prompt: str, user_prompt: str, labels=("0", "1", "2")):
+    """One-token answer; returns {label: probability} renormalised over `labels` from the top logprobs.
+
+    Needs a server that returns logprobs (vLLM, recent Ollama). No text is generated beyond one token,
+    so this is much cheaper than a JSON answer. Raises ValueError if none of the labels is in the top logprobs.
+    """
+    import math
+    response = _create_with_retry(
+        model=model,
+        messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}],
+        temperature=0.0,
+        max_tokens=1,
+        logprobs=True,
+        top_logprobs=10,
+    )
+    top = response.choices[0].logprobs.content[0].top_logprobs
+    probs = {}
+    for entry in top:
+        token = entry.token.strip()
+        if token in labels:
+            probs[token] = probs.get(token, 0.0) + math.exp(entry.logprob)
+    total = sum(probs.values())
+    if total <= 0:
+        raise ValueError(f"no label token in top logprobs: {[e.token for e in top]!r}")
+    return {label: probs.get(label, 0.0) / total for label in labels}

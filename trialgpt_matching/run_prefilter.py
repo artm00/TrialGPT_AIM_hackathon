@@ -15,6 +15,7 @@ from trialgpt_common.data import RESULTS_DIR, format_patient, load_candidates, l
 from trialgpt_common.parallel import load_cache, run_cached
 
 from prefilter import trialgpt_prefilter
+from prefilter_lp import trialgpt_prefilter_lp
 
 
 if __name__ == "__main__":
@@ -25,13 +26,18 @@ if __name__ == "__main__":
 	parser.add_argument("--trials", type=int, default=None)
 	parser.add_argument("--workers", type=int, default=1)
 	parser.add_argument("--output", default=None)
+	parser.add_argument("--logprob", action="store_true",
+	                    help="probability prefilter (one-token 0/1/2 answer) -> prefilter_lp_results_*.json")
 	args = parser.parse_args()
 
 	queries = load_queries(args.corpus)
 	candidates = load_candidates(args.corpus)
 
 	RESULTS_DIR.mkdir(exist_ok=True)
-	output_path = args.output or str(RESULTS_DIR / f"prefilter_results_{args.corpus}_{safe_name(args.model)}.json")
+	kind = "prefilter_lp_results" if args.logprob else "prefilter_results"
+	sub = f"_p{args.patients}" if args.logprob and args.patients else ""
+	output_path = args.output or str(RESULTS_DIR / f"{kind}_{args.corpus}_{safe_name(args.model)}{sub}.json")
+	fn = trialgpt_prefilter_lp if args.logprob else trialgpt_prefilter
 	output = load_cache(output_path)
 
 	tasks = []
@@ -40,5 +46,5 @@ if __name__ == "__main__":
 		for trial in candidates[patient_id][: args.trials]:
 			tasks.append((patient_id, trial["NCTID"], (trial, patient, args.model)))
 
-	run_cached(tasks, trialgpt_prefilter, output, output_path, workers=args.workers, label="prefilter")
+	run_cached(tasks, fn, output, output_path, workers=args.workers, label=kind.replace("_results", ""))
 	print(f"prefilter results: {output_path}")
