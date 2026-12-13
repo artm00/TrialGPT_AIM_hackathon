@@ -9,6 +9,7 @@ Nothing is read from the paper's cached intermediates (id2queries.json, retrieve
 LLM answers are cached per (model, prompt version, cohort) in results/cache/, so runs that share pairs reuse them.
 """
 import argparse
+import fcntl
 import json
 import os
 import threading
@@ -48,7 +49,10 @@ class JsonlCache:
         with _lock:
             self.data[key] = rec
             with open(self.path, "a", encoding="utf-8") as f:
+                fcntl.flock(f, fcntl.LOCK_EX)  # several runs may share one cache file
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                f.flush()
+                fcntl.flock(f, fcntl.LOCK_UN)
 
 
 def gen_keywords(pid, note, model, cache, thinking):
