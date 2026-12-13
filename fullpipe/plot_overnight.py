@@ -29,6 +29,18 @@ ax.axhline(0.73, color=TXT, lw=1.2, ls="--", zorder=2)
 ax.axhline(0.48, color=SEC, lw=1.2, ls=":", zorder=2)
 ax.text(right - 0.02, 0.738, "TrialGPT paper (GPT-4): 0.73", ha="right", va="bottom", fontsize=9, color=TXT)
 ax.text(0.6, 0.488, "best method\nbefore TrialGPT: 0.48", ha="center", va="bottom", fontsize=9, color=SEC)
+# highlight the LLM depth on every own-retrieval bar
+for gi, (name, vals, notes) in enumerate(runs):
+    present = [c for c in COH if c[0] in vals]
+    x0 = gi * gap - (len(present) - 1) * w / 2
+    for i, (key, label, col) in enumerate(present):
+        if key != "sigir_given":
+            ax.text(x0 + i * w, vals[key] - 0.015, "top\n50", ha="center", va="top", fontsize=8, color="white",
+                    fontweight="bold", zorder=5)
+ax.text(-0.5, 0.95, "Own-retrieval bars: search keeps the top 2000 trials per patient (as in the paper),\n"
+        "but the LLM reads only the top 50  →  the paper's GPT-4 ranked the top 500 (10× more).",
+        ha="left", va="top", fontsize=9.5, color=TXT, zorder=6,
+        bbox=dict(boxstyle="round,pad=0.5", fc="#fff4d6", ec="#f2a600", lw=1.5))
 ax.set_xticks([t for t, _ in ticks]); ax.set_xticklabels([n for _, n in ticks], fontsize=10, color=TXT)
 ax.set_ylim(0, 1.0); ax.set_xlim(-0.55, right)
 ax.set_ylabel("NDCG@10 (challenge evaluator)", color=TXT)
@@ -36,7 +48,7 @@ ax.yaxis.grid(True, color=GRID, zorder=0); ax.set_axisbelow(True)
 for s in ["top", "right"]: ax.spines[s].set_visible(False)
 for s in ["left", "bottom"]: ax.spines[s].set_color("#bbbbbb")
 ax.tick_params(colors=SEC)
-ax.legend(handles=[Patch(color=c, label=l) for _, l, c in COH], loc="upper right", frameon=False, fontsize=9.5, ncol=2)
+ax.legend(handles=[Patch(color=c, label=l) for _, l, c in COH], loc="upper right", bbox_to_anchor=(1.0, 1.0), frameon=False, fontsize=9.5, ncol=1)
 ax.set_title("Patient-to-trial ranking, NDCG@10 per run vs. the TrialGPT paper", loc="left", fontsize=13, color=TXT, pad=12)
 fig.text(0.01, 0.005,
          "Scored like oneaim-challenge-2/evaluate.py: unlabeled trials left out, ideal ranking from all labels of the patient, averaged over patients.\n"
