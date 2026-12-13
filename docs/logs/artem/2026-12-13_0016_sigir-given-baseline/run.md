@@ -3,7 +3,7 @@
 - Run folder: `docs/logs/artem/2026-12-13_0016_sigir-given-baseline`
 - Agent: artem | Started (UTC): 2026-12-13T00:16:47+00:00 | Status: ok
 - Proposed by: llm:Artem's Claude + human:Artem
-- Journal entry: <ENTRY ID in docs/artem_journal.md>
+- Journal entry: see docs/artem_journal.md (entry id = ARTEM-<run folder date+time>)
 - Code: artems-branch @ fbf762d (dirty!)
 - Cohort / patients: sigir / all
 

@@ -3,7 +3,7 @@
 - Run folder: `docs/logs/artem/2026-12-13_0131_sigir-e2e-14b-fp8`
 - Agent: artem | Started (UTC): 2026-12-13T01:31:21+00:00 | Status: ok
 - Proposed by: llm:Artem's Claude + human:Artem
-- Journal entry: <ENTRY ID in docs/artem_journal.md>
+- Journal entry: see docs/artem_journal.md (entry id = ARTEM-<run folder date+time>)
 - Code: artems-branch @ 301f044
 - Cohort / patients: sigir / all
 

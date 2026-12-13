@@ -3,7 +3,7 @@
 - Run folder: `docs/logs/artem/2026-12-13_0040_sigir-given-14b-fp8-p20`
 - Agent: artem | Started (UTC): 2026-12-13T00:40:47+00:00 | Status: ok
 - Proposed by: llm:Artem's Claude + human:Artem
-- Journal entry: <ENTRY ID in docs/artem_journal.md>
+- Journal entry: see docs/artem_journal.md (entry id = ARTEM-<run folder date+time>)
 - Code: artems-branch @ 301f044
 - Cohort / patients: sigir / first 20
 
@@ -14,7 +14,7 @@ Qwen3-14B-FP8 (fits 24 GB) beats Qwen3-8B bf16 on the paper candidates: pool NDC
 Model only: Qwen3-14B-FP8 (official FP8 checkpoint, ~15 GB of weights, fits the 24 GB limit) instead of Qwen3-8B bf16. Same prompts, caps and code. Second Modal app `trialgpt-vllm-14b`, L40S, up to 2 containers (llm:Artem's Claude + human:Artem, within the overnight brief to try to beat Sasha's agent).
 
 ## Result
-Paper candidates, first 20 sigir patients (1,130 pairs, 0 failures). Compared with `2026-12-13_0026_sigir-given-baseline` (8B) on exactly the same pairs:
+Paper candidates, first 20 sigir patients (1,130 pairs, 0 failures). Compared with `2026-12-13_0016_sigir-given-baseline` (8B) on exactly the same pairs:
 
 | subset | 14B paper formula | 8B paper formula | 14B aggregation only | 8B aggregation only | Sasha |
 |---|---:|---:|---:|---:|---:|

@@ -1,0 +1,20 @@
+trec_2021: 30 patients, 26149 trials in corpus
+keywords done in 47s, 0 patients without conditions
+retrieval: {"recall@10": 0.048, "recall_eligible@10": 0.058, "recall@20": 0.093, "recall_eligible@20": 0.114, "recall@50": 0.209, "recall_eligible@50": 0.222, "recall@100": 0.372, "recall_eligible@100": 0.398, "recall@200": 0.584, "recall_eligible@200": 0.61, "recall@500": 0.834, "recall_eligible@500": 0.843, "recall@1000": 0.925, "recall_eligible@1000": 0.932, "recall@2000": 0.955, "recall_eligible@2000": 0.961}
+pairs: 1500 total, 1500 to compute
+  100/1500 pairs, 4.4 min, 0.38 pairs/s
+  200/1500 pairs, 8.6 min, 0.39 pairs/s
+  300/1500 pairs, 11.7 min, 0.43 pairs/s
+  400/1500 pairs, 15.6 min, 0.43 pairs/s
+  500/1500 pairs, 17.8 min, 0.47 pairs/s
+  600/1500 pairs, 19.6 min, 0.51 pairs/s
+  700/1500 pairs, 21.2 min, 0.55 pairs/s
+  800/1500 pairs, 22.8 min, 0.58 pairs/s
+  900/1500 pairs, 24.4 min, 0.62 pairs/s
+  1000/1500 pairs, 25.7 min, 0.65 pairs/s
+  1100/1500 pairs, 26.8 min, 0.69 pairs/s
+  1200/1500 pairs, 28.8 min, 0.69 pairs/s
+  1300/1500 pairs, 30.4 min, 0.71 pairs/s
+  1400/1500 pairs, 31.8 min, 0.73 pairs/s
+  1500/1500 pairs, 34.9 min, 0.72 pairs/s
+RESULT {"ndcg@10": 0.627, "p@10": 0.6833, "ndcg@10_pool": 0.7612, "p@10_pool": 0.8533, "patients": 30} {"pairs": 1500, "failed_pairs": 0, "tokens_in": 6526705, "tokens_out": 2026309, "keywords_s": 47, "retrieval_s": 46, "matching_aggregation_s": 2093, "total_s": 2187}

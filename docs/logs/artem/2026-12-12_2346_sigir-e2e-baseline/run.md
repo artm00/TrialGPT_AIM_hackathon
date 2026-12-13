@@ -3,7 +3,7 @@
 - Run folder: `docs/logs/artem/2026-12-12_2346_sigir-e2e-baseline`
 - Agent: artem | Started (UTC): 2026-12-12T23:46:19+00:00 | Status: ok
 - Proposed by: human:Artem
-- Journal entry: <ENTRY ID in docs/artem_journal.md>
+- Journal entry: see docs/artem_journal.md (entry id = ARTEM-<run folder date+time>)
 - Code: artems-branch @ fbf762d
 - Cohort / patients: sigir / all
 

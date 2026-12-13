@@ -3,7 +3,7 @@
 - Run folder: `docs/logs/artem/2026-12-13_0106_trec2022-e2e-baseline-on-test`
 - Agent: artem | Started (UTC): 2026-12-13T01:06:22+00:00 | Status: ok
 - Proposed by: human:Artem
-- Journal entry: <ENTRY ID in docs/artem_journal.md>
+- Journal entry: see docs/artem_journal.md (entry id = ARTEM-<run folder date+time>)
 - Code: artems-branch @ 301f044
 - Cohort / patients: trec_2022 / all
 
