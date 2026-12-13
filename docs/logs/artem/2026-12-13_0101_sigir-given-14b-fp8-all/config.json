@@ -34,5 +34,9 @@
     "dirty": false,
     "dirty_files": []
   },
-  "gpu": null
+  "gpu": null,
+  "finished_utc": "2026-12-13T01:31:22+00:00",
+  "status": "ok",
+  "time": "28 min",
+  "cost": "~1.1 GPU-h L40S, ~2.2 USD"
 }

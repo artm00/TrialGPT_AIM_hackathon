@@ -1,0 +1,24 @@
+sigir: 58 patients, 3621 trials in corpus
+pairs: 3141 total, 2011 to compute
+  100/2011 pairs, 1.6 min, 1.02 pairs/s
+  200/2011 pairs, 3.0 min, 1.13 pairs/s
+  300/2011 pairs, 4.2 min, 1.18 pairs/s
+  400/2011 pairs, 5.4 min, 1.23 pairs/s
+  500/2011 pairs, 6.7 min, 1.25 pairs/s
+  600/2011 pairs, 7.9 min, 1.27 pairs/s
+  700/2011 pairs, 9.2 min, 1.26 pairs/s
+  800/2011 pairs, 10.5 min, 1.27 pairs/s
+  900/2011 pairs, 11.8 min, 1.27 pairs/s
+  1000/2011 pairs, 13.1 min, 1.27 pairs/s
+  1100/2011 pairs, 14.4 min, 1.28 pairs/s
+  1200/2011 pairs, 15.8 min, 1.27 pairs/s
+  1300/2011 pairs, 16.9 min, 1.28 pairs/s
+  1400/2011 pairs, 18.1 min, 1.29 pairs/s
+  1500/2011 pairs, 19.4 min, 1.29 pairs/s
+  1600/2011 pairs, 20.7 min, 1.29 pairs/s
+  1700/2011 pairs, 22.2 min, 1.28 pairs/s
+  1800/2011 pairs, 23.5 min, 1.28 pairs/s
+  1900/2011 pairs, 24.8 min, 1.28 pairs/s
+  2000/2011 pairs, 26.3 min, 1.27 pairs/s
+  2011/2011 pairs, 28.0 min, 1.20 pairs/s
+RESULT {"ndcg@10": 0.5801, "p@10": 0.5534, "ndcg@10_pool": 0.5993, "p@10_pool": 0.5534, "patients": 58} {"pairs": 3141, "failed_pairs": 2, "tokens_in": 12094688, "tokens_out": 3923363, "matching_aggregation_s": 1683, "total_s": 1683}

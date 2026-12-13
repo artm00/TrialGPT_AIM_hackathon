@@ -1,0 +1,45 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "quantization": "none (bf16)",
+  "server": "vLLM 0.35.0 on Modal, L40S x up to 3, scale to zero",
+  "temperature": 0,
+  "max_tokens": "<removed>",
+  "thinking": false,
+  "seed": null,
+  "prompt_version": "paper-v1 (verbatim TrialGPT prompts)",
+  "pipeline": "fullpipe.run: keywords -> hybrid BM25+MedCPT (k=20, N=2000) -> top-50 -> matching -> aggregation -> paper score",
+  "topk": 50,
+  "inputs": {
+    "corpus": "dataset/<cohort>/corpus.jsonl",
+    "queries": "dataset/<cohort>/queries.jsonl",
+    "qrels": "dataset/<cohort>/qrels/test.tsv (evaluation only)"
+  },
+  "not_used": [
+    "id2queries.json",
+    "retrieved_trials.json"
+  ],
+  "evaluation": "ndcg@10 with unlabeled retrieved trials = 0, ideal from all judged trials; also pool variant (Sasha's definition)",
+  "label": "BASELINE-on-test",
+  "note": "Unchanged baseline (same code/model/settings as the sigir and trec_2021 e2e baselines), run once on trec_2022 at Artem's request. Not used for any tuning; per-patient errors not inspected.",
+  "run": "2026-12-13_0106_trec2022-e2e-baseline-on-test",
+  "agent": "artem",
+  "started_utc": "2026-12-13T01:06:22+00:00",
+  "cohort": "trec_2022",
+  "patients": "all",
+  "final": true,
+  "hypothesis": "BASELINE-on-test: the unchanged end-to-end baseline (Qwen3-8B bf16, own retrieval, top 50) scores close to its trec_2021 result (0.66 NDCG@10) on trec_2022.",
+  "proposed_by": "human:Artem",
+  "git": {
+    "repo": "https://github.com/artm00/TrialGPT_AIM_hackathon.git",
+    "worktree": "/Users/artkov/git/TrialGPT_AIM_hackathon",
+    "branch": "artems-branch",
+    "commit": "301f044359f5815b9729fa90fddd324fb6ee33f5",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "gpu": null,
+  "finished_utc": "2026-12-13T01:31:23+00:00",
+  "status": "ok",
+  "time": "25 min",
+  "cost": "~1.3 GPU-h L40S, ~2.5 USD"
+}

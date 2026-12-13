@@ -1,0 +1,9 @@
+full                   paper             pairs 3141/3141  NDCG@10(pool) 0.6001  P@10 0.5534
+full                   matching_only     pairs 3141/3141  NDCG@10(pool) 0.5189  P@10 0.5000
+full                   aggregation_only  pairs 3141/3141  NDCG@10(pool) 0.6180  P@10 0.5690
+6x20 (Sasha 0.858)     paper             pairs 120/120  NDCG@10(pool) 0.8120  P@10 0.6000
+6x20 (Sasha 0.858)     matching_only     pairs 120/120  NDCG@10(pool) 0.7493  P@10 0.5167
+6x20 (Sasha 0.858)     aggregation_only  pairs 120/120  NDCG@10(pool) 0.7568  P@10 0.6000
+3x20 (Sasha 0.845)     paper             pairs 60/60  NDCG@10(pool) 0.7564  P@10 0.6667
+3x20 (Sasha 0.845)     matching_only     pairs 60/60  NDCG@10(pool) 0.7464  P@10 0.5667
+3x20 (Sasha 0.845)     aggregation_only  pairs 60/60  NDCG@10(pool) 0.7534  P@10 0.6667

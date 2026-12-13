@@ -1,0 +1,30 @@
+trec_2022: 50 patients, 26581 trials in corpus
+keywords done in 21s, 0 patients without conditions
+retrieval: {"recall@10": 0.087, "recall_eligible@10": 0.113, "recall@20": 0.15, "recall_eligible@20": 0.19, "recall@50": 0.303, "recall_eligible@50": 0.356, "recall@100": 0.455, "recall_eligible@100": 0.495, "recall@200": 0.614, "recall_eligible@200": 0.652, "recall@500": 0.782, "recall_eligible@500": 0.81, "recall@1000": 0.862, "recall_eligible@1000": 0.88, "recall@2000": 0.901, "recall_eligible@2000": 0.911}
+pairs: 2500 total, 2500 to compute
+  100/2500 pairs, 1.6 min, 1.04 pairs/s
+  200/2500 pairs, 2.3 min, 1.42 pairs/s
+  300/2500 pairs, 3.2 min, 1.58 pairs/s
+  400/2500 pairs, 4.1 min, 1.64 pairs/s
+  500/2500 pairs, 5.0 min, 1.68 pairs/s
+  600/2500 pairs, 5.7 min, 1.74 pairs/s
+  700/2500 pairs, 6.5 min, 1.81 pairs/s
+  800/2500 pairs, 7.3 min, 1.82 pairs/s
+  900/2500 pairs, 8.2 min, 1.82 pairs/s
+  1000/2500 pairs, 8.9 min, 1.88 pairs/s
+  1100/2500 pairs, 9.5 min, 1.92 pairs/s
+  1200/2500 pairs, 10.4 min, 1.93 pairs/s
+  1300/2500 pairs, 11.2 min, 1.93 pairs/s
+  1400/2500 pairs, 12.1 min, 1.93 pairs/s
+  1500/2500 pairs, 12.9 min, 1.94 pairs/s
+  1600/2500 pairs, 13.6 min, 1.97 pairs/s
+  1700/2500 pairs, 14.3 min, 1.98 pairs/s
+  1800/2500 pairs, 15.1 min, 1.98 pairs/s
+  1900/2500 pairs, 15.9 min, 1.99 pairs/s
+  2000/2500 pairs, 16.7 min, 1.99 pairs/s
+  2100/2500 pairs, 17.7 min, 1.98 pairs/s
+  2200/2500 pairs, 18.4 min, 2.00 pairs/s
+  2300/2500 pairs, 19.2 min, 2.00 pairs/s
+  2400/2500 pairs, 20.0 min, 2.00 pairs/s
+  2500/2500 pairs, 23.3 min, 1.79 pairs/s
+RESULT {"ndcg@10": 0.6777, "p@10": 0.728, "ndcg@10_pool": 0.7154, "p@10_pool": 0.772, "patients": 50} {"pairs": 2500, "failed_pairs": 18, "tokens_in": 9393287, "tokens_out": 3614157, "keywords_s": 21, "retrieval_s": 56, "matching_aggregation_s": 1398, "total_s": 1475}
