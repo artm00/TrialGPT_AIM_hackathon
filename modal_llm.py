@@ -45,9 +45,10 @@ app = modal.App("trialgpt-llm")
     volumes={"/root/.cache/huggingface": hf_cache, "/root/.cache/vllm": vllm_cache},
     scaledown_window=5 * 60,  # shut down after 5 idle minutes
     timeout=60 * 60,
-    max_containers=1,  # cost cap: never more than one GPU
+    # up to 3 GPUs for speed: cost per pair stays the same, idle GPUs shut down after 5 minutes
+    max_containers=int(os.environ.get("TRIALGPT_MAX_GPUS", "3")),
 )
-@modal.concurrent(max_inputs=32)
+@modal.concurrent(max_inputs=32, target_inputs=24)  # a new GPU starts when more than ~24 requests wait
 @modal.web_server(port=PORT, startup_timeout=20 * 60)
 def serve():
     cmd = [
