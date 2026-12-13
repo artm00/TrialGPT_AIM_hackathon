@@ -39,7 +39,8 @@ def _read(path, limit=None):
 
 @app.function(image=train_image, gpu="H100", volumes=VOLS, timeout=4 * 60 * 60)
 def train(run_name: str, epochs: float = 1.0, lr: float = 1e-4, rank: int = 16, alpha: int = 32,
-          batch_tokens: int = 12000, accum_examples: int = 16, max_len: int = 4096, limit: int = 0, seed: int = 0):
+          batch_tokens: int = 12000, accum_examples: int = 16, max_len: int = 4096, limit: int = 0, seed: int = 0,
+          data_dir: str = "data"):
     import torch
     from peft import LoraConfig, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -49,7 +50,7 @@ def train(run_name: str, epochs: float = 1.0, lr: float = 1e-4, rank: int = 16, 
     random.seed(seed)
     torch.manual_seed(seed)
     tok = AutoTokenizer.from_pretrained(BASE)
-    rows = _read("/lora/data/train.jsonl", limit or None)
+    rows = _read(f"/lora/{data_dir}/train.jsonl", limit or None)
     digit = {d: tok.convert_tokens_to_ids(str(d)) for d in (0, 1, 2)}
 
     # tokenize: loss only on the label digit
@@ -132,7 +133,7 @@ def train(run_name: str, epochs: float = 1.0, lr: float = 1e-4, rank: int = 16, 
                 run_loss, run_n = 0.0, 0
     model.save_pretrained(f"{out}/adapter")
     json.dump({"base": BASE, "epochs": epochs, "lr": lr, "rank": rank, "alpha": alpha, "accum_examples": accum_examples,
-               "batch_tokens": batch_tokens, "max_len": max_len, "examples": len(data), "steps": step,
+               "batch_tokens": batch_tokens, "max_len": max_len, "examples": len(data), "data_dir": data_dir, "steps": step,
                "minutes": (time.time() - t0) / 60, "seed": seed,
                "versions": {"torch": torch.__version__, "transformers": __import__("transformers").__version__,
                             "peft": __import__("peft").__version__}},
@@ -142,7 +143,8 @@ def train(run_name: str, epochs: float = 1.0, lr: float = 1e-4, rank: int = 16, 
 
 
 @app.function(image=score_image, gpu="L40S", volumes={**VOLS, "/root/.cache/vllm": vllm_cache}, timeout=2 * 60 * 60)
-def score(run_name: str, files: str = "test_sigir.jsonl,test_trec2021.jsonl", limit: int = 0, base_only: bool = False):
+def score(run_name: str, files: str = "test_sigir.jsonl,test_trec2021.jsonl", limit: int = 0, base_only: bool = False,
+          data_dir: str = "data"):
     from vllm import LLM, SamplingParams
     from vllm.lora.request import LoRARequest
 
@@ -159,7 +161,7 @@ def score(run_name: str, files: str = "test_sigir.jsonl,test_trec2021.jsonl", li
     sp = SamplingParams(max_tokens=1, temperature=0.0, logprobs=20)
     variants = [("base", None)] + ([] if base_only else [("lora", LoRARequest("ft", 1, f"{out}/adapter"))])
     for fn in files.split(","):
-        rows = _read(f"/lora/data/{fn}", limit or None)
+        rows = _read(f"/lora/{data_dir}/{fn}", limit or None)
         prompts = [tok.apply_chat_template(r["messages"], tokenize=False, add_generation_prompt=True,
                                            enable_thinking=False) for r in rows]
         for name, lreq in variants:

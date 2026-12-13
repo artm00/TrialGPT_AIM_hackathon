@@ -49,7 +49,8 @@ def load_scores(path):
 
 def main():
     rd = sys.argv[1]
-    split = json.load(open(os.path.join(ROOT, "results", "lora", "data", "split.json")))
+    data_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "results", "lora", "data")
+    split = json.load(open(os.path.join(data_dir, "split.json")))
     res, md = {}, []
     # SIGIR: paper candidate lists of test patients
     q = load_qrels("sigir")

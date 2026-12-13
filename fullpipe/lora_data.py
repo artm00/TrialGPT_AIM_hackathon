@@ -61,6 +61,9 @@ def main():
                     help="cap TREC 2021 training pairs per patient (all 1/2 labels kept first, then 0s)")
     ap.add_argument("--trec-run", default=os.path.join(ROOT, "results", "full", "trec2021-e2e-baseline"))
     ap.add_argument("--topk", type=int, default=50)
+    ap.add_argument("--validation", action="store_true",
+                    help="split the TRAINING patients again 80/20: write train on the inner 80%% and 'test' files for the "
+                         "validation 20%%; the outer test patients are not used at all (for choosing hyperparameters)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     rng = random.Random(a.seed)
@@ -68,6 +71,8 @@ def main():
     for c in COHORTS:
         qrels, notes, corpus = load_qrels(c), load_queries(c), load_corpus(c)
         tr, te = split_patients([p for p in qrels if p in notes], a.seed)
+        if a.validation:
+            tr, te = split_patients(tr, a.seed)
         split[c] = {"train": tr, "test": te}
         n = {0: 0, 1: 0, 2: 0}
         for pid in tr:
