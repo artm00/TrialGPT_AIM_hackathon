@@ -1,0 +1,43 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "quantization": "none (bf16)",
+  "server": "vLLM 0.35.0 on Modal, L40S x up to 3, scale to zero",
+  "temperature": 0,
+  "max_tokens": "<removed>",
+  "thinking": false,
+  "seed": null,
+  "prompt_version": "paper-v1 (verbatim TrialGPT prompts)",
+  "pipeline": "fullpipe.run: keywords -> hybrid BM25+MedCPT (k=20, N=2000) -> top-50 -> matching -> aggregation -> paper score",
+  "topk": 50,
+  "inputs": {
+    "corpus": "dataset/<cohort>/corpus.jsonl",
+    "queries": "dataset/<cohort>/queries.jsonl",
+    "qrels": "dataset/<cohort>/qrels/test.tsv (evaluation only)"
+  },
+  "not_used": [
+    "id2queries.json",
+    "retrieved_trials.json"
+  ],
+  "evaluation": "ndcg@10 with unlabeled retrieved trials = 0, ideal from all judged trials; also pool variant (Sasha's definition)",
+  "run": "2026-12-12_2346_sigir-e2e-baseline",
+  "agent": "artem",
+  "started_utc": "2026-12-12T23:46:19+00:00",
+  "cohort": "sigir",
+  "patients": "all",
+  "final": false,
+  "hypothesis": "Full paper pipeline with Qwen3-8B bf16 and our own retrieval (top 50) reaches NDCG@10 around 0.5-0.6 on sigir (end-to-end, unlabeled=0); retrieval recall@50 of relevant trials ~0.6.",
+  "proposed_by": "human:Artem",
+  "git": {
+    "repo": "https://github.com/artm00/TrialGPT_AIM_hackathon.git",
+    "worktree": "/Users/artkov/git/TrialGPT_AIM_hackathon",
+    "branch": "artems-branch",
+    "commit": "fbf762d71a8cdf6c1b29e635eacf01af69c22cc7",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "gpu": null,
+  "finished_utc": "2026-12-13T00:17:14+00:00",
+  "status": "ok",
+  "time": "30 min",
+  "cost": "~1.5 GPU-h L40S (3 containers), ~3 USD"
+}

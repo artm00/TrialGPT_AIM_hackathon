@@ -4,3 +4,5 @@ One row per run, newest at the bottom. Failed runs included. Rules: `docs/LOGGIN
 
 | Run | Status | Proposed by | Cohort | Patients | Model | NDCG@10 | P@10 | Time | Cost | Commit | Hypothesis -> conclusion |
 |---|---|---|---|---|---|---:|---:|---|---|---|---|
+| [2026-12-12_2346_sigir-e2e-baseline](2026-12-12_2346_sigir-e2e-baseline/run.md) | ok | human:Artem | sigir | all | Qwen/Qwen3-8B | 0.342 | 0.348 | 30 min | ~1.5 GPU-h L40S (3 conta… | fbf762d | Full paper pipeline with Qwen3-8B bf16 and our own retrieva… -> baseline: end-to-end NDCG@10 0.342 (poo… |
+| [2026-12-13_0016_sigir-given-baseline](2026-12-13_0016_sigir-given-baseline/run.md) | running | llm:Artem's Claude + human:Artem | sigir | all | Qwen/Qwen3-8B |  |  |  |  | fbf762d+dirty | Same Qwen3-8B paper pipeline on the paper's candidate lists… |

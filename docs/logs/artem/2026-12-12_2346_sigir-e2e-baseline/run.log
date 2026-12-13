@@ -1,0 +1,34 @@
+sigir: 58 patients, 3621 trials in corpus
+keywords done in 17s, 0 patients without conditions
+retrieval: {"recall@10": 0.191, "recall_eligible@10": 0.186, "recall@20": 0.335, "recall_eligible@20": 0.337, "recall@50": 0.557, "recall_eligible@50": 0.574, "recall@100": 0.711, "recall_eligible@100": 0.739, "recall@200": 0.84, "recall_eligible@200": 0.835, "recall@500": 0.922, "recall_eligible@500": 0.893, "recall@1000": 0.957, "recall_eligible@1000": 0.922, "recall@2000": 0.985, "recall_eligible@2000": 0.981}
+pairs: 2900 total, 2874 to compute
+  100/2874 pairs, 1.4 min, 1.22 pairs/s
+  200/2874 pairs, 2.2 min, 1.49 pairs/s
+  300/2874 pairs, 3.2 min, 1.56 pairs/s
+  400/2874 pairs, 4.1 min, 1.61 pairs/s
+  500/2874 pairs, 4.9 min, 1.70 pairs/s
+  600/2874 pairs, 5.8 min, 1.72 pairs/s
+  700/2874 pairs, 6.7 min, 1.73 pairs/s
+  800/2874 pairs, 7.5 min, 1.78 pairs/s
+  900/2874 pairs, 8.3 min, 1.82 pairs/s
+  1000/2874 pairs, 9.1 min, 1.83 pairs/s
+  1100/2874 pairs, 10.1 min, 1.82 pairs/s
+  1200/2874 pairs, 10.9 min, 1.83 pairs/s
+  1300/2874 pairs, 11.9 min, 1.83 pairs/s
+  1400/2874 pairs, 12.7 min, 1.84 pairs/s
+  1500/2874 pairs, 13.7 min, 1.83 pairs/s
+  1600/2874 pairs, 14.5 min, 1.83 pairs/s
+  1700/2874 pairs, 15.3 min, 1.85 pairs/s
+  1800/2874 pairs, 16.1 min, 1.86 pairs/s
+  1900/2874 pairs, 17.0 min, 1.87 pairs/s
+  2000/2874 pairs, 17.8 min, 1.88 pairs/s
+  2100/2874 pairs, 18.6 min, 1.88 pairs/s
+  2200/2874 pairs, 19.5 min, 1.88 pairs/s
+  2300/2874 pairs, 20.3 min, 1.89 pairs/s
+  2400/2874 pairs, 21.1 min, 1.89 pairs/s
+  2500/2874 pairs, 22.1 min, 1.88 pairs/s
+  2600/2874 pairs, 23.0 min, 1.89 pairs/s
+  2700/2874 pairs, 23.8 min, 1.89 pairs/s
+  2800/2874 pairs, 24.7 min, 1.89 pairs/s
+  2874/2874 pairs, 27.4 min, 1.75 pairs/s
+RESULT {"ndcg@10": 0.3415, "p@10": 0.3483, "ndcg@10_pool": 0.5139, "p@10_pool": 0.5069, "patients": 58} {"pairs": 2900, "failed_pairs": 25, "tokens_in": 11512966, "tokens_out": 4593962, "keywords_s": 17, "retrieval_s": 136, "matching_aggregation_s": 1642, "total_s": 1795}
