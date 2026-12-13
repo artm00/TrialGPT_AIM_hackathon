@@ -1,0 +1,43 @@
+trec_2021: 75 patients, 26149 trials in corpus
+keywords done in 41s, 0 patients without conditions
+retrieval: {"recall@10": 0.082, "recall_eligible@10": 0.094, "recall@20": 0.142, "recall_eligible@20": 0.164, "recall@50": 0.274, "recall_eligible@50": 0.3, "recall@100": 0.436, "recall_eligible@100": 0.459, "recall@200": 0.625, "recall_eligible@200": 0.644, "recall@500": 0.836, "recall_eligible@500": 0.85, "recall@1000": 0.916, "recall_eligible@1000": 0.924, "recall@2000": 0.948, "recall_eligible@2000": 0.949}
+pairs: 3750 total, 3750 to compute
+  100/3750 pairs, 2.2 min, 0.75 pairs/s
+  200/3750 pairs, 4.4 min, 0.76 pairs/s
+  300/3750 pairs, 5.9 min, 0.85 pairs/s
+  400/3750 pairs, 7.2 min, 0.92 pairs/s
+  500/3750 pairs, 8.2 min, 1.02 pairs/s
+  600/3750 pairs, 9.1 min, 1.10 pairs/s
+  700/3750 pairs, 9.9 min, 1.18 pairs/s
+  800/3750 pairs, 10.8 min, 1.24 pairs/s
+  900/3750 pairs, 11.7 min, 1.28 pairs/s
+  1000/3750 pairs, 12.4 min, 1.34 pairs/s
+  1100/3750 pairs, 13.2 min, 1.39 pairs/s
+  1200/3750 pairs, 14.1 min, 1.42 pairs/s
+  1300/3750 pairs, 15.0 min, 1.45 pairs/s
+  1400/3750 pairs, 15.6 min, 1.49 pairs/s
+  1500/3750 pairs, 16.4 min, 1.53 pairs/s
+  1600/3750 pairs, 17.2 min, 1.55 pairs/s
+  1700/3750 pairs, 17.9 min, 1.58 pairs/s
+  1800/3750 pairs, 18.6 min, 1.61 pairs/s
+  1900/3750 pairs, 19.3 min, 1.64 pairs/s
+  2000/3750 pairs, 20.1 min, 1.66 pairs/s
+  2100/3750 pairs, 20.8 min, 1.68 pairs/s
+  2200/3750 pairs, 21.5 min, 1.71 pairs/s
+  2300/3750 pairs, 22.2 min, 1.73 pairs/s
+  2400/3750 pairs, 22.8 min, 1.75 pairs/s
+  2500/3750 pairs, 23.4 min, 1.78 pairs/s
+  2600/3750 pairs, 24.2 min, 1.79 pairs/s
+  2700/3750 pairs, 25.1 min, 1.79 pairs/s
+  2800/3750 pairs, 25.7 min, 1.81 pairs/s
+  2900/3750 pairs, 26.5 min, 1.82 pairs/s
+  3000/3750 pairs, 27.5 min, 1.82 pairs/s
+  3100/3750 pairs, 28.3 min, 1.82 pairs/s
+  3200/3750 pairs, 29.0 min, 1.84 pairs/s
+  3300/3750 pairs, 29.6 min, 1.86 pairs/s
+  3400/3750 pairs, 30.6 min, 1.85 pairs/s
+  3500/3750 pairs, 31.3 min, 1.86 pairs/s
+  3600/3750 pairs, 32.1 min, 1.87 pairs/s
+  3700/3750 pairs, 32.9 min, 1.87 pairs/s
+  3750/3750 pairs, 36.5 min, 1.71 pairs/s
+RESULT {"ndcg@10": 0.6635, "p@10": 0.724, "ndcg@10_pool": 0.7789, "p@10_pool": 0.8587, "patients": 75} {"pairs": 3750, "failed_pairs": 28, "tokens_in": 15361209, "tokens_out": 5619518, "keywords_s": 41, "retrieval_s": 144, "matching_aggregation_s": 2191, "total_s": 2376}
