@@ -43,10 +43,23 @@ def criterion_counts(matching):
     return c if ok else None
 
 
-def features(match, agg, pre, threshold, rule_hits=None):
+def _zscore(d):
+    """Per-patient z-score of {pid: {tid: value}} so scores are comparable across patients."""
+    out = {}
+    for pid, t2v in (d or {}).items():
+        vals = list(t2v.values())
+        mu = sum(vals) / len(vals)
+        sd = (sum((v - mu) ** 2 for v in vals) / len(vals)) ** 0.5 or 1.0
+        out[pid] = {t: (v - mu) / sd for t, v in t2v.items()}
+    return out
+
+
+def features(match, agg, pre, threshold, rule_hits=None, lp=None, medcpt=None):
     """One dict per (patient, trial) with everything the scoring needs."""
     rows = {}
     rule_hits = rule_hits or {}
+    lp = lp or {}
+    mc = _zscore(medcpt)
     for pid, t2p in pre.items():
         for tid, p in t2p.items():
             rel = float(p.get("relevance", 0)) if isinstance(p, dict) else 0.0
@@ -62,7 +75,9 @@ def features(match, agg, pre, threshold, rule_hits=None):
             rh = rule_hits.get(pid, {}).get(tid, {})
             rows.setdefault(pid, {})[tid] = dict(pre=rel, skipped=skipped, counts=counts, R=R, E=E,
                                                  agg_ok=agg_ok and not skipped,
-                                                 age=rh.get("age", False), sex=rh.get("sex", False))
+                                                 age=rh.get("age", False), sex=rh.get("sex", False),
+                                                 lp=float((lp.get(pid, {}).get(tid) or {}).get("score", 0.0)),
+                                                 mc=mc.get(pid, {}).get(tid, 0.0))
     return rows
 
 
@@ -83,26 +98,33 @@ def make_run(rows, w):
     for pid, t2f in rows.items():
         for tid, f in t2f.items():
             rule = w.get("age", 0) * f["age"] + w.get("sex", 0) * f["sex"]
-            if f["skipped"]:
-                s = FILTERED_OFFSET + f["pre"] / 100 - rule / 10
+            extra = w.get("lp", 0) * f["lp"] + w.get("mc", 0) * f["mc"]
+            if f["skipped"] and w.get("tier", 1):
+                s = FILTERED_OFFSET + f["pre"] / 100 + (extra - rule) / 10
+            elif f["skipped"]:  # no tiers: skipped trials keep only their cheap signals (no matching / R / E)
+                s = w["p"] * f["pre"] / 100 + extra - rule
             else:
                 s = (w["m"] * matching_score(f["counts"], w["noinfo"], w["excl"], w["inc"])
-                     + w["r"] * f["R"] / 100 + w["e"] * f["E"] / 100 + w["p"] * f["pre"] / 100 - rule)
+                     + w["r"] * f["R"] / 100 + w["e"] * f["E"] / 100 + w["p"] * f["pre"] / 100 + extra - rule)
             run.setdefault(pid, {})[tid] = s
     return run
 
 
-DEFAULT = dict(m=1, r=1, e=1, p=0, noinfo=0, excl=1, inc=1, age=0, sex=0)  # TrialGPT's formula
+DEFAULT = dict(m=1, r=1, e=1, p=0, noinfo=0, excl=1, inc=1, age=0, sex=0, lp=0, mc=0, tier=1)  # TrialGPT's formula
 GRID = dict(m=[0, 0.5, 1, 2], r=[0, 0.5, 1, 2], e=[0, 0.5, 1, 2], p=[0, 0.5, 1],
             noinfo=[0, 0.5, 1], excl=[1], inc=[0.5, 1], age=[0, 1], sex=[0, 1])
+# smaller grid once the new signals are in (noinfo and sex never helped on sigir)
+GRID2 = dict(m=[0, 0.5, 1], r=[0, 0.5, 1], e=[0, 0.5, 1], p=[0, 0.5, 1], noinfo=[0], excl=[1], inc=[0.5, 1],
+             age=[0, 1], sex=[0], lp=[0, 0.5, 1, 2], mc=[0, 0.25, 0.5], tier=[1, 0])
 
 
-def grid_search(rows, qrels):
-    keys = list(GRID)
+def grid_search(rows, qrels, grid=None):
+    grid = grid or GRID
+    keys = list(grid)
     results = []
-    for values in itertools.product(*(GRID[k] for k in keys)):
+    for values in itertools.product(*(grid[k] for k in keys)):
         w = dict(zip(keys, values))
-        if w["m"] == w["r"] == w["e"] == 0:
+        if w["m"] == w["r"] == w["e"] == w.get("lp", 0) == w.get("mc", 0) == 0:
             continue
         results.append((evaluate(make_run(rows, w), qrels)["NDCG@10"], w))
     results.sort(key=lambda x: -x[0])
@@ -167,6 +189,24 @@ def error_analysis(rows, run, qrels, k=10):
                                  rank=ranked.index(t) + 1, score=round(t2s[t], 3), prefilter=f["pre"],
                                  R=f["R"], E=f["E"], counts=dict(f["counts"] or {})))
     return classes, examples
+
+
+def build_rows(corpus, tag, threshold, patients=None):
+    """Load cached outputs of one run + optional probability prefilter and MedCPT files, return (rows, qrels)."""
+    load = lambda n: json.load(open(RESULTS_DIR / f"{n}_{tag}.json", encoding="utf-8"))
+    def optional(path):
+        return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None
+    model_tag = tag.split(f"{corpus}_", 1)[1].split("_p")[0]
+    sub = f"_p{patients}" if patients else ""
+    lp = optional(RESULTS_DIR / f"prefilter_lp_results_{corpus}_{model_tag}{sub}.json")
+    mc = optional(RESULTS_DIR / f"medcpt_{corpus}{sub}.json")
+    queries = load_queries(corpus)
+    rule_hits = {pid: {t["NCTID"]: conflicts(queries[pid], t.get("inclusion_criteria", "")) for t in trials}
+                 for pid, trials in load_candidates(corpus).items()}
+    rows = features(load("matching_results"), load("aggregation_results"), load("prefilter_results"), threshold,
+                    rule_hits, lp, mc)
+    print(f"{corpus}: probability prefilter {'yes' if lp else 'no'}, MedCPT {'yes' if mc else 'no'}")
+    return rows, load_qrels(corpus)
 
 
 def main():
