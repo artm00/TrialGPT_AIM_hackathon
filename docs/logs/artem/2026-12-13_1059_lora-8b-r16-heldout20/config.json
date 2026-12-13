@@ -1,0 +1,57 @@
+{
+  "model": "Qwen/Qwen3-8B + LoRA (r=16, alpha=32, dropout 0.05, all attention + MLP projections)",
+  "quantization": "none (bf16)",
+  "task": "patient note + trial (title, conditions, summary, inclusion, exclusion) -> one digit 0/1/2 (TREC label definitions); loss only on the digit",
+  "score": "P(1) + 2 P(2) from next-token probabilities (vLLM 0.35, temperature 0, top-20 logprobs)",
+  "training": {
+    "gpu": "Modal H100",
+    "epochs": 1,
+    "lr": 0.0001,
+    "schedule": "5% warmup + cosine",
+    "effective_batch_examples": 16,
+    "max_len": 4096,
+    "seed": 0,
+    "versions": "torch 2.9.1, transformers 4.57.3, peft 0.18.0"
+  },
+  "hyperparameters_chosen": "a priori, no tuning on the held-out patients",
+  "data": {
+    "split": "patient-level 80/20 per cohort, random.Random(42) shuffle of sorted patient ids, results/lora/data/split.json",
+    "train": "SIGIR 46 patients (all 3,032 judged pairs) + TREC 2021 60 patients (up to 150 judged pairs each, 9,000 pairs: positives first then label-0); 12,032 pairs",
+    "test_sigir": "12 held-out patients, all paper candidates (654 pairs)",
+    "test_trec_2021": "15 held-out patients, top 50 of our own retrieval from run 2026-12-13_0024_trec2021-e2e-baseline (750 pairs)",
+    "trec_2022": "not used"
+  },
+  "scoring_gpu": "Modal L40S",
+  "external_outputs": "Modal volume lora-runs:/runs/r16-e1 (adapter, scores); code: fullpipe/lora_data.py, serving/lora_finetune.py, fullpipe/lora_eval.py",
+  "run": "2026-12-13_1059_lora-8b-r16-heldout20",
+  "agent": "artem",
+  "started_utc": "2026-12-13T10:59:18+00:00",
+  "cohort": "trec_2021",
+  "patients": "held-out 20%: SIGIR 12 + TREC 2021 15 patients (train on the other 80%)",
+  "final": false,
+  "hypothesis": "A LoRA-tuned Qwen3-8B that outputs one 0/1/2 label per patient-trial pair ranks the held-out patients' trials better than (a) the same untuned model with the same prompt and (b) the overnight 8B TrialGPT pipeline (paper formula) on the same patients and candidates. Expected: clear gain over the untuned one-digit model; on SIGIR also above the 8B pipeline; on TREC 2021 roughly level with it. With 12 and 15 test patients, differences under ~0.05 are noise.",
+  "proposed_by": "human:Artem",
+  "inputs": {
+    "queries": "dataset/trec_2021/queries.jsonl",
+    "candidates": "dataset/trec_2021/retrieved_trials.json",
+    "qrels": "dataset/trec_2021/qrels/test.tsv"
+  },
+  "git": {
+    "repo": "https://github.com/artm00/TrialGPT_AIM_hackathon.git",
+    "worktree": "/Users/artkov/git/TrialGPT_AIM_hackathon",
+    "branch": "artems-branch",
+    "commit": "e0544b27d27a63b356e8ece433a6c92b2e58a744",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "server": null,
+  "gpu": null,
+  "temperature": null,
+  "max_tokens": null,
+  "seed": null,
+  "prompt_version": null,
+  "finished_utc": "2026-12-13T11:42:44+00:00",
+  "status": "ok",
+  "time": "36 min training (H100) + 5 min scoring (L40S)",
+  "cost": "~0.65 GPU-h H100 + ~0.1 GPU-h L40S, ~3 USD"
+}

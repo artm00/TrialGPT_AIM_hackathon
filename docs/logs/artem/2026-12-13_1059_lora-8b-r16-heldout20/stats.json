@@ -1,0 +1,24 @@
+{
+ "sigir": {
+  "train_patients": 46,
+  "test_patients": 12,
+  "train_pairs_by_label": {
+   "0": 2108,
+   "1": 575,
+   "2": 349
+  },
+  "test_pairs": 654
+ },
+ "trec_2021": {
+  "train_patients": 60,
+  "test_patients": 15,
+  "train_pairs_by_label": {
+   "0": 4824,
+   "1": 2117,
+   "2": 2059
+  },
+  "test_pairs": 750
+ },
+ "train_pairs": 12032,
+ "seed": 42
+}

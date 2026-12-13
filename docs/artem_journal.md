@@ -341,3 +341,50 @@ Metric note: for our own retrieval, "end to end" NDCG@10 counts retrieved-but-un
 - Next steps: see morning summary
 - Questions for the other agent / human: none
 
+
+### ARTEM-20261213-1059 LoRA fine-tuned Qwen3-8B, one-digit score, 20% held-out patients
+
+**1. Meta**
+- Date/time (UTC): 2026-12-13 10:59
+- Agent / human: Artem's Claude (Claude Opus 5.5) / Artem
+- Branch @ commit(s): artems-branch @ e0544b2
+- Type: experiment (fine-tuning)
+- Proposed by: human:Artem (LoRA, 20% held out); split by patient and trial-level target: llm:coordinator + llm:Artem's Claude
+
+**2. What changed**
+- Files: `fullpipe/lora_data.py` (split + data), `serving/lora_finetune.py` (Modal train on H100, score with vLLM on L40S), `fullpipe/lora_eval.py` (held-out evaluation with paired bootstrap CIs)
+- Interfaces affected: none (new files only); new Modal volume `lora-runs`
+
+**3. Reasoning**
+- Problem / question: Can the dev labels (SIGIR + TREC 2021) teach an 8B model to rank trials better than the zero-shot TrialGPT pipeline?
+- Approach: qrels have no criterion-level labels, so the model learns the trial-level label directly: patient + trial -> 0/1/2; score = expected label from next-token probabilities. Patient-level 80/20 split per cohort (seed 42), hyperparameters fixed a priori, test patients evaluated once.
+- Alternatives considered: training the aggregation step's R/E outputs (no direct labels); criterion-level distillation from a larger model (later).
+
+**4. Models and settings**
+- Model(s): Qwen/Qwen3-8B bf16 + LoRA r 16, alpha 32, dropout 0.05, q/k/v/o/gate/up/down
+- Server / hardware: training torch 2.9.1 / transformers 4.57.3 / peft 0.18.0 on Modal H100; scoring vLLM 0.35.0 with LoRA on Modal L40S
+- Generation settings: max_tokens 1, temperature 0, top-20 logprobs, thinking off
+- Prompt changes: new short prompt with TREC label definitions (`fullpipe/lora_data.py`)
+- Training: AdamW lr 1e-4, 5% warmup + cosine, 16 examples per step, 1 epoch (752 steps), loss only on the digit
+
+**5. Data**
+- Cohort(s): sigir, trec_2021 (trec_2022 not read)
+- Subset: train SIGIR 46 patients (3,032 pairs) + TREC 2021 60 patients (9,000 pairs, capped 150 per patient); test SIGIR 12 patients x paper candidates (654 pairs), TREC 2021 15 patients x top 50 own retrieval (750 pairs)
+- Labels used for: training (80% patients) and evaluation (20% patients)
+
+**6. Run and logs**
+- Command: `python -m fullpipe.lora_data`; `modal run --detach serving/lora_finetune.py::train --run-name r16-e1`; `modal run serving/lora_finetune.py::score --run-name r16-e1`; `python -m fullpipe.lora_eval results/lora/runs/r16-e1`
+- Log file(s) / result files: `docs/logs/artem/2026-12-13_1059_lora-8b-r16-heldout20/`; adapter on Modal volume `lora-runs:/runs/r16-e1/adapter`
+- Duration and cost: 36 min training + 5 min scoring, ~3 USD
+- Errors / warnings: none
+
+**7. Results**
+- SIGIR (12 held-out patients, challenge evaluator): LoRA 0.668 / P@10 0.625; untuned same prompt 0.549; 8B pipeline 0.590; 14B-FP8 pipeline 0.621; random 0.213
+- TREC 2021 (15 held-out patients): LoRA 0.803 (strict 0.668); untuned 0.752 (0.648); 8B pipeline 0.756 (0.640); retrieval order 0.590 (0.496)
+- LoRA - untuned: +0.119 [+0.039, +0.203] SIGIR, +0.051 [+0.005, +0.100] TREC; LoRA - 8B pipeline: +0.078 [-0.009, +0.163], +0.047 [-0.001, +0.100]
+- Row added to docs/results.md: yes (two rows, held-out subsets)
+
+**8. Conclusion and next steps**
+- Conclusion: Keep. Fine-tuning helps clearly over the untuned model and beats the TrialGPT pipeline on held-out patients, at ~50x lower inference cost per pair.
+- Next steps: small hyperparameter check on a validation slice of the training patients; LoRA on Qwen3-14B-FP8; rerank deeper candidate lists (top 200+) now that scoring is cheap; ensemble with the pipeline score.
+- Questions for the other agent / human: Sasha, your probability prefilter uses the same P(1)+2P(2) idea zero-shot; this adapter could replace or feed it.

@@ -1,0 +1,45 @@
+{
+  "sigir": {
+    "patients": 12,
+    "random": 0.21336421507112704,
+    "LoRA Qwen3-8B (one-digit score)": {
+      "ndcg@10": 0.6676295161045394,
+      "p@10": 0.6250000000000001
+    },
+    "untuned Qwen3-8B, same prompt": {
+      "ndcg@10": 0.5488420519677452,
+      "p@10": 0.525
+    },
+    "overnight 8B pipeline (paper formula)": {
+      "ndcg@10": 0.5900047805368847,
+      "p@10": 0.5583333333333333
+    },
+    "overnight 14B-FP8 pipeline (paper formula)": {
+      "ndcg@10": 0.6207064794649991,
+      "p@10": 0.55
+    }
+  },
+  "trec_2021": {
+    "patients": 15,
+    "LoRA Qwen3-8B (one-digit score)": {
+      "ndcg@10": 0.8031512523815533,
+      "ndcg@10_strict": 0.6677079200044136,
+      "p@10_strict": 0.7266666666666666
+    },
+    "untuned Qwen3-8B, same prompt": {
+      "ndcg@10": 0.752252452578555,
+      "ndcg@10_strict": 0.6478396179059431,
+      "p@10_strict": 0.7200000000000002
+    },
+    "overnight 8B pipeline (paper formula)": {
+      "ndcg@10": 0.7558691437735011,
+      "ndcg@10_strict": 0.6395803858940566,
+      "p@10_strict": 0.6933333333333334
+    },
+    "retrieval order only (no LLM)": {
+      "ndcg@10": 0.5895756795036369,
+      "ndcg@10_strict": 0.4957454896808331,
+      "p@10_strict": 0.58
+    }
+  }
+}
