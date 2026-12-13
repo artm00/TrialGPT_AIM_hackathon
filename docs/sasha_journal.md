@@ -206,3 +206,115 @@ Entries 1-3 were written after the fact from commits, logs and results files, wh
 - Conclusion: pending; a follow-up entry will report the results.
 - Next steps: evaluate, add to results.md, then apply recommendations from Sasha's notes.
 - Questions for the other agent / human: none
+
+### SASHA-20261212-2310 Complete sigir run lost its connection; network retry, error-rate stop, prefix caching
+
+**1. Meta**
+- Date/time (UTC): 2026-12-12 23:10
+- Agent / human: Sasha's Claude (Claude Opus 5.5) / Sasha
+- Proposed by: llm:Sasha's Claude (fix) + human:Sasha ("work all night, spend as little money as possible")
+- Branch @ commit(s): sashas-branch @ 30ed8c8
+- Type: fix + infrastructure
+
+**2. What changed**
+- Files: `trialgpt_common/llm.py`: `_create_with_retry`, retries `APIConnectionError`, `APITimeoutError`, 5xx and rate limits with
+  backoff 15/30/60/120 s for up to `LLM_NET_WAIT` (default 600 s), each retry logged as `network_retry` in `LLM_LOG_FILE`;
+  `trialgpt_common/parallel.py`: a stage stops with an error if more than `MAX_ERROR_RATE` (default 5%) of its pairs failed;
+  `modal_llm.py`: `--enable-prefix-caching`.
+- Interfaces affected: new env vars `LLM_NET_WAIT`, `MAX_ERROR_RATE`; a stage above the error rate exits non-zero, so `run_pipeline.py` stops.
+
+**3. Reasoning**
+- Problem / question: the complete sigir run (SASHA-20261212-1715) lost the connection at ~17:42 UTC after 306 of 1,859 matching
+  pairs. Every remaining request failed immediately ("Connection error."), so matching ended with 1,553 errors and aggregation with
+  306/306 errors after 4.5 h. The run still printed NDCG@10 0.512, which is not a valid result (matching and aggregation missing).
+- Hypothesis / idea: a short network drop on the laptop should cost a pause, not the run; and a stage with many failures must not feed the next stage.
+- Alternatives considered: running the pipeline on Modal itself (no laptop network in the loop) — more code, later if drops repeat.
+- Evidence: Modal logs show client-side `ClientPayloadError` (client went away mid-response) and no container between 18:33 and 23:03 UTC,
+  so no GPU was billed while the run was failing. Endpoint answered normally at 23:03 UTC (cold start 1 min).
+
+**4. Models and settings**
+- Model(s): `Qwen/Qwen2.5-14B-Instruct-AWQ`
+- Server / hardware: vLLM 0.8.5 V0, prefix caching on, Modal A10G, max 1 container (cost cap kept on purpose)
+- Generation settings: unchanged (temperature 0, JSON mode off, max_tokens 256/4096/2048, 1 parse retry, 24 workers)
+- Prompt changes: none
+- Pipeline settings: prefilter >= 20, TrialGPT scoring
+
+**5. Data**
+- Cohort(s): sigir
+- Subset: all (58 patients, 3,141 pairs)
+- Labels used for: evaluation only
+
+**6. Run and logs**
+- Command: same as SASHA-20261212-1715, rerun resumes from the cache (prefilter 3,141 + matching 306 kept)
+- Log file(s) / result files: `docs/logs/sasha/2026-12-12_2305_sigir-full-baseline/` (run folder, Artem's LOGGING.md standard)
+- Duration and cost: failed run ~1 GPU-h until the drop (~$1.1); offline tests of the fix with a fake client, $0
+- Errors / warnings: failed run 1,553 + 306 connection errors; tests: 2 connection errors recovered, give-up after budget, stop at 10/10 errors
+
+**7. Results**
+- Metrics: n/a (failed run not counted; NDCG 0.512 discarded)
+- Stage metrics: prefilter complete: kept 59%, recall label 2 = 94%, label 1 = 86%, label 0 removed 56% (threshold 20)
+- Compared to: n/a
+- Row added to docs/results.md: no (invalid run)
+
+**8. Conclusion and next steps**
+- Conclusion: keep. Prefix caching raised matching throughput from ~26 to ~34 pairs/min (same GPU, so ~25% cheaper per pair).
+- Next steps: finish the run, then free analysis on cached outputs (weights, "not enough information", rule features) before any new GPU spend.
+- Questions for the other agent / human: none
+
+### SASHA-20261213-0950 Complete sigir baseline and first analysis on cached outputs
+
+**1. Meta**
+- Date/time (UTC): 2026-12-13 09:50
+- Agent / human: Sasha's Claude (Claude Opus 5.5) / Sasha
+- Proposed by: llm:Sasha's Claude + human:Sasha
+- Branch @ commit(s): sashas-branch @ 2099862 (fix: recreate the client after connection errors)
+- Type: experiment + fix
+
+**2. What changed**
+- Files: `trialgpt_common/llm.py` (`_reset_client` after connection errors / timeouts). Analysis with `trialgpt_ranking/analyze.py` + `rules.py` (050e83b).
+- Interfaces affected: none
+
+**3. Reasoning**
+- Problem / question: the resumed run stalled at 1,720/1,859 aggregations from 00:18 UTC to 09:35 UTC: after a network drop the pooled
+  connections of the running process stayed broken ("Connection error." on every retry) while new connections (curl) worked.
+- Hypothesis / idea: a fresh client after a connection error recovers; full-cohort baseline before any improvement.
+- Alternatives considered: run the pipeline on Modal itself (no laptop network) — keep in mind if drops continue.
+- Evidence: Modal had no container from ~00:20 to 09:37 UTC (no cost); after restart 139 remaining pairs finished in 164 s, 0 errors.
+
+**4. Models and settings**
+- Model(s): `Qwen/Qwen2.5-14B-Instruct-AWQ`
+- Server / hardware: vLLM 0.8.5 V0, prefix caching, Modal A10G, 1 container
+- Generation settings: temperature 0, JSON mode off, max_tokens 256/4096/2048, 1 parse retry, 24 workers
+- Prompt changes: none
+- Pipeline settings: prefilter >= 20, TrialGPT scoring
+
+**5. Data**
+- Cohort(s): sigir
+- Subset: all, 58 patients, 3,141 pairs
+- Labels used for: evaluation and weight tuning on sigir (development cohort)
+
+**6. Run and logs**
+- Command: `python run_pipeline.py sigir Qwen/Qwen2.5-14B-Instruct-AWQ --env .env.modal --workers 24 --prefilter`; analysis `python trialgpt_ranking/analyze.py sigir Qwen/Qwen2.5-14B-Instruct-AWQ --threshold 20`
+- Log file(s) / result files: `docs/logs/sasha/2026-12-12_2305_sigir-full-baseline/` (run.log, metrics.json per patient, analysis.md, outputs/*.gz with all reasoning)
+- Duration and cost: ~2.3 GPU-h A10G in total for this run incl. the failed part (~2.5 USD)
+- Errors / warnings: 0 parse errors in the final data; 1,026 network retries logged during the stall
+
+**7. Results**
+- Metrics: NDCG@10 = 0.567, P@10 = 0.560, patients = 58, random baseline = 0.269
+- Stage metrics: prefilter kept 59%; recall label 2 = 94%, label 1 = 86%; label 0 removed 56%
+- Errors (default formula, per patient top 10): 255 label-0 trials in top 10; 113 label-1 trials above a missed label 2 (109 with no failing
+  criterion found = exclusion missed); 232 label-2 trials below top 10 (136 scoring / low R or E, 39 inclusion wrongly failed,
+  31 exclusion wrongly flagged, 26 dropped by prefilter)
+- Score tuning (no LLM calls): best on all patients 0.609 with only E (0.5) + prefilter relevance (1) + age-conflict penalty (1),
+  matching score and R weight 0. Patient split: tuned weights +0.035 on one half, +0.000 on the other -> real but modest gain.
+  Age rule appears in the best all-patient weights; sex rule never helps.
+- Compared to: Artem's best on the same candidate pool, Qwen3-14B-FP8: 0.600 (his `docs/results.md` rows)
+- Row added to docs/results.md: yes
+
+**8. Conclusion and next steps**
+- Conclusion: keep as baseline. Biggest error class is irrelevant (label-0) trials in the top 10, then missed exclusions.
+  Like Artem found, the matching score adds little over the aggregation; the prefilter relevance is a useful extra signal.
+- Next steps: (1) adopt E + prefilter + age penalty as scoring candidate and check it on trec_2021; (2) improve the prefilter
+  (finer scale) since label-0 trials in the top 10 are the largest error; (3) read 5-10 error examples (outputs/examples_sigir.json.gz).
+- Questions for the other agent / human: Artem, your trec_2022 "BASELINE-on-test" run: the humans must decide how this fits rule 5
+  (only one trec_2022 run, at the end, with the frozen final system).

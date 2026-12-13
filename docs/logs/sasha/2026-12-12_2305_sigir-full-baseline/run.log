@@ -1,0 +1,224 @@
+using LLM endpoint https://oleksandra-krotova11--trialgpt-llm-serve.us-east.modal.run/v1
+
+$ trialgpt_matching/run_prefilter.py sigir Qwen/Qwen2.5-14B-Instruct-AWQ --workers 24 --output C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\prefilter_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json
+[prefilter] nothing to do (3141 cached)
+prefilter results: C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\prefilter_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json
+
+$ trialgpt_matching/run_matching.py sigir Qwen/Qwen2.5-14B-Instruct-AWQ --workers 24 --prefilter C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\prefilter_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json --threshold 20 --output C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\matching_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json
+[matching] prefilter: 1859 pairs to match, 1282 skipped (relevance < 20.0)
+[matching] 77/1553 done, 2.6 s/pair effective, ~64 min left, 0 errors
+[matching] 154/1553 done, 2.0 s/pair effective, ~47 min left, 0 errors
+[matching] 231/1553 done, 1.8 s/pair effective, ~41 min left, 0 errors
+[matching] 308/1553 done, 1.8 s/pair effective, ~37 min left, 0 errors
+[matching] 385/1553 done, 1.7 s/pair effective, ~33 min left, 0 errors
+[matching] 462/1553 done, 1.7 s/pair effective, ~31 min left, 0 errors
+[matching] 539/1553 done, 1.7 s/pair effective, ~28 min left, 0 errors
+[matching] 616/1553 done, 1.7 s/pair effective, ~26 min left, 0 errors
+[matching] 693/1553 done, 1.6 s/pair effective, ~23 min left, 0 errors
+[matching] 770/1553 done, 1.6 s/pair effective, ~21 min left, 0 errors
+[matching] 847/1553 done, 1.6 s/pair effective, ~19 min left, 0 errors
+[matching] 924/1553 done, 1.6 s/pair effective, ~17 min left, 0 errors
+[matching] 1001/1553 done, 1.6 s/pair effective, ~14 min left, 0 errors
+[matching] 1078/1553 done, 1.6 s/pair effective, ~12 min left, 0 errors
+[matching] 1155/1553 done, 1.5 s/pair effective, ~10 min left, 0 errors
+[matching] 1232/1553 done, 1.5 s/pair effective, ~8 min left, 0 errors
+[matching] 1309/1553 done, 1.5 s/pair effective, ~6 min left, 0 errors
+[matching] 1386/1553 done, 1.5 s/pair effective, ~4 min left, 0 errors
+[matching] 1463/1553 done, 1.5 s/pair effective, ~2 min left, 0 errors
+[matching] 1540/1553 done, 1.5 s/pair effective, ~0 min left, 0 errors
+[matching] 1553/1553 done, 1.6 s/pair effective, ~0 min left, 0 errors
+[matching] finished: 1553 new, 0 errors, 2479 s
+matching results: C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\matching_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json
+
+$ trialgpt_ranking/run_aggregation.py sigir Qwen/Qwen2.5-14B-Instruct-AWQ C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\matching_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json --workers 24 --output C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\aggregation_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json
+[aggregation] 92/1859 done, 1.3 s/pair effective, ~37 min left, 0 errors
+[aggregation] 184/1859 done, 1.1 s/pair effective, ~31 min left, 0 errors
+[aggregation] 276/1859 done, 1.1 s/pair effective, ~29 min left, 0 errors
+[aggregation] 368/1859 done, 1.1 s/pair effective, ~28 min left, 0 errors
+[aggregation] 460/1859 done, 1.1 s/pair effective, ~25 min left, 0 errors
+[aggregation] 552/1859 done, 1.1 s/pair effective, ~24 min left, 0 errors
+[aggregation] 644/1859 done, 1.1 s/pair effective, ~22 min left, 0 errors
+[aggregation] 736/1859 done, 1.1 s/pair effective, ~21 min left, 0 errors
+[aggregation] 828/1859 done, 1.1 s/pair effective, ~19 min left, 0 errors
+[aggregation] 920/1859 done, 1.1 s/pair effective, ~17 min left, 0 errors
+[aggregation] 1012/1859 done, 1.1 s/pair effective, ~15 min left, 0 errors
+[aggregation] 1104/1859 done, 1.1 s/pair effective, ~14 min left, 0 errors
+[aggregation] 1196/1859 done, 1.1 s/pair effective, ~12 min left, 0 errors
+[aggregation] 1288/1859 done, 1.1 s/pair effective, ~10 min left, 0 errors
+[aggregation] 1380/1859 done, 1.1 s/pair effective, ~9 min left, 0 errors
+[aggregation] 1472/1859 done, 1.1 s/pair effective, ~7 min left, 0 errors
+[aggregation] 1564/1859 done, 1.1 s/pair effective, ~5 min left, 0 errors
+[aggregation] 1656/1859 done, 1.1 s/pair effective, ~4 min left, 0 errors
+[aggregation] error sigir-201522 NCT00923832: Connection error.
+[aggregation] error sigir-201523 NCT00629356: Connection error.
+[aggregation] error sigir-201523 NCT00458120: Connection error.
+[aggregation] error sigir-201522 NCT01430663: Connection error.
+[aggregation] error sigir-201523 NCT00290147: Connection error.
+[aggregation] error sigir-201522 NCT00838643: Connection error.
+[aggregation] error sigir-201522 NCT02534727: Connection error.
+[aggregation] error sigir-201523 NCT02570152: Connection error.
+[aggregation] error sigir-201522 NCT00280202: Connection error.
+[aggregation] error sigir-201522 NCT01448226: Connection error.
+[aggregation] error sigir-201523 NCT00981630: Connection error.
+[aggregation] error sigir-201523 NCT02608047: Connection error.
+[aggregation] error sigir-201522 NCT01887457: Connection error.
+[aggregation] error sigir-201522 NCT00974766: Connection error.
+[aggregation] error sigir-201523 NCT02334514: Connection error.
+[aggregation] error sigir-201522 NCT01576315: Connection error.
+[aggregation] error sigir-201523 NCT02623725: Connection error.
+[aggregation] error sigir-201522 NCT00361517: Connection error.
+[aggregation] error sigir-201523 NCT01983553: Connection error.
+[aggregation] error sigir-201522 NCT01176071: Connection error.
+[aggregation] error sigir-201522 NCT00158730: Connection error.
+[aggregation] error sigir-201522 NCT01207128: Connection error.
+[aggregation] error sigir-201523 NCT00084240: Connection error.
+[aggregation] error sigir-201522 NCT00001646: Connection error.
+[aggregation] error sigir-201523 NCT01502358: Connection error.
+[aggregation] error sigir-201523 NCT01489358: Connection error.
+[aggregation] error sigir-201523 NCT02510638: Connection error.
+[aggregation] error sigir-201524 NCT00920270: Connection error.
+[aggregation] error sigir-201523 NCT00992693: Connection error.
+[aggregation] error sigir-201523 NCT02281123: Connection error.
+[aggregation] error sigir-201523 NCT01110551: Connection error.
+[aggregation] error sigir-201523 NCT00617344: Connection error.
+[aggregation] error sigir-201524 NCT01071421: Connection error.
+[aggregation] error sigir-201524 NCT00207584: Connection error.
+[aggregation] error sigir-201523 NCT00089908: Connection error.
+[aggregation] error sigir-201524 NCT01763008: Connection error.
+[aggregation] error sigir-201524 NCT00867841: Connection error.
+[aggregation] error sigir-201524 NCT00711399: Connection error.
+[aggregation] error sigir-201523 NCT00473135: Connection error.
+[aggregation] error sigir-201524 NCT02107001: Connection error.
+[aggregation] error sigir-201524 NCT01661920: Connection error.
+[aggregation] error sigir-201524 NCT02276092: Connection error.
+[aggregation] error sigir-201524 NCT00467701: Connection error.
+[aggregation] error sigir-201524 NCT02492425: Connection error.
+[aggregation] error sigir-201524 NCT01561794: Connection error.
+[aggregation] error sigir-201524 NCT02489578: Connection error.
+[aggregation] error sigir-201524 NCT00312741: Connection error.
+[aggregation] error sigir-201524 NCT02264756: Connection error.
+[aggregation] error sigir-201524 NCT01553734: Connection error.
+[aggregation] error sigir-201524 NCT00390819: Connection error.
+[aggregation] error sigir-201524 NCT00042588: Connection error.
+[aggregation] error sigir-201524 NCT02352545: Connection error.
+[aggregation] error sigir-201524 NCT02141009: Connection error.
+[aggregation] error sigir-201524 NCT01554657: Connection error.
+[aggregation] error sigir-201524 NCT00873522: Connection error.
+[aggregation] error sigir-201524 NCT01662258: Connection error.
+[aggregation] error sigir-201524 NCT01075204: Connection error.
+[aggregation] error sigir-201525 NCT02533895: Connection error.
+[aggregation] error sigir-201524 NCT02559310: Connection error.
+[aggregation] error sigir-201524 NCT00118651: Connection error.
+[aggregation] error sigir-201524 NCT01280461: Connection error.
+[aggregation] error sigir-201525 NCT01807143: Connection error.
+[aggregation] error sigir-201525 NCT01062438: Connection error.
+[aggregation] error sigir-201524 NCT00540072: Connection error.
+[aggregation] error sigir-201524 NCT01570192: Connection error.
+[aggregation] error sigir-201525 NCT02345564: Connection error.
+[aggregation] error sigir-201525 NCT00002466: Connection error.
+[aggregation] error sigir-201524 NCT00132951: Connection error.
+[aggregation] error sigir-201525 NCT02018952: Connection error.
+[aggregation] error sigir-201525 NCT00313365: Connection error.
+[aggregation] error sigir-201525 NCT01807052: Connection error.
+[aggregation] error sigir-201525 NCT00978471: Connection error.
+[aggregation] error sigir-201525 NCT00003023: Connection error.
+[aggregation] error sigir-201526 NCT01589016: Connection error.
+[aggregation] error sigir-201525 NCT00005033: Connection error.
+[aggregation] error sigir-201525 NCT01193803: Connection error.
+[aggregation] error sigir-201525 NCT00743496: Connection error.
+[aggregation] error sigir-201525 NCT02502786: Connection error.
+[aggregation] error sigir-201525 NCT01258634: Connection error.
+[aggregation] error sigir-201525 NCT01953900: Connection error.
+[aggregation] error sigir-201526 NCT01601964: Connection error.
+[aggregation] error sigir-201526 NCT01860690: Connection error.
+[aggregation] error sigir-201525 NCT02107963: Connection error.
+[aggregation] error sigir-201526 NCT00865488: Connection error.
+[aggregation] error sigir-201526 NCT01269125: Connection error.
+[aggregation] error sigir-201525 NCT00030108: Connection error.
+[aggregation] error sigir-201526 NCT01322958: Connection error.
+[aggregation] error sigir-201525 NCT02487979: Connection error.
+[aggregation] error sigir-201526 NCT01261026: Connection error.
+[aggregation] error sigir-201526 NCT02152696: Connection error.
+[aggregation] error sigir-201526 NCT00827970: Connection error.
+[aggregation] error sigir-201526 NCT02381184: Connection error.
+[aggregation] error sigir-201526 NCT01512940: Connection error.
+[aggregation] error sigir-201526 NCT01207609: Connection error.
+[aggregation] error sigir-201526 NCT00260091: Connection error.
+[aggregation] error sigir-201526 NCT00194272: Connection error.
+[aggregation] error sigir-201527 NCT00414479: Connection error.
+[aggregation] error sigir-201527 NCT01019902: Connection error.
+[aggregation] error sigir-201526 NCT02551367: Connection error.
+[aggregation] error sigir-201527 NCT00893438: Connection error.
+[aggregation] error sigir-201527 NCT02626663: Connection error.
+[aggregation] error sigir-201527 NCT00131716: Connection error.
+[aggregation] error sigir-201527 NCT00842621: Connection error.
+[aggregation] error sigir-201527 NCT02612558: Connection error.
+[aggregation] error sigir-201527 NCT01878734: Connection error.
+[aggregation] error sigir-201527 NCT00971984: Connection error.
+[aggregation] error sigir-201528 NCT00942006: Connection error.
+[aggregation] error sigir-201527 NCT01204411: Connection error.
+[aggregation] error sigir-201527 NCT01594359: Connection error.
+[aggregation] error sigir-201527 NCT00239616: Connection error.
+[aggregation] error sigir-201527 NCT02512341: Connection error.
+[aggregation] error sigir-201528 NCT00594997: Connection error.
+[aggregation] error sigir-201527 NCT01985243: Connection error.
+[aggregation] error sigir-201528 NCT00138801: Connection error.
+[aggregation] error sigir-201527 NCT01345708: Connection error.
+[aggregation] error sigir-201527 NCT01110356: Connection error.
+[aggregation] error sigir-201528 NCT01013636: Connection error.
+[aggregation] error sigir-201528 NCT01635530: Connection error.
+[aggregation] error sigir-201528 NCT00001539: Connection error.
+[aggregation] error sigir-201529 NCT02114099: Connection error.
+using LLM endpoint https://oleksandra-krotova11--trialgpt-llm-serve.us-east.modal.run/v1
+
+$ trialgpt_matching/run_prefilter.py sigir Qwen/Qwen2.5-14B-Instruct-AWQ --workers 24 --output C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\prefilter_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json
+[prefilter] nothing to do (3141 cached)
+prefilter results: C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\prefilter_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json
+
+$ trialgpt_matching/run_matching.py sigir Qwen/Qwen2.5-14B-Instruct-AWQ --workers 24 --prefilter C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\prefilter_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json --threshold 20 --output C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\matching_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json
+[matching] prefilter: 1859 pairs to match, 1282 skipped (relevance < 20.0)
+[matching] nothing to do (1859 cached)
+matching results: C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\matching_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json
+
+$ trialgpt_ranking/run_aggregation.py sigir Qwen/Qwen2.5-14B-Instruct-AWQ C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\matching_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json --workers 24 --output C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\aggregation_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json
+[aggregation] 6/139 done, 4.5 s/pair effective, ~10 min left, 0 errors
+[aggregation] 12/139 done, 2.6 s/pair effective, ~6 min left, 0 errors
+[aggregation] 18/139 done, 2.5 s/pair effective, ~5 min left, 0 errors
+[aggregation] 24/139 done, 2.1 s/pair effective, ~4 min left, 0 errors
+[aggregation] 30/139 done, 1.8 s/pair effective, ~3 min left, 0 errors
+[aggregation] 36/139 done, 1.6 s/pair effective, ~3 min left, 0 errors
+[aggregation] 42/139 done, 1.5 s/pair effective, ~2 min left, 0 errors
+[aggregation] 48/139 done, 1.5 s/pair effective, ~2 min left, 0 errors
+[aggregation] 54/139 done, 1.5 s/pair effective, ~2 min left, 0 errors
+[aggregation] 60/139 done, 1.4 s/pair effective, ~2 min left, 0 errors
+[aggregation] 66/139 done, 1.5 s/pair effective, ~2 min left, 0 errors
+[aggregation] 72/139 done, 1.5 s/pair effective, ~2 min left, 0 errors
+[aggregation] 78/139 done, 1.4 s/pair effective, ~1 min left, 0 errors
+[aggregation] 84/139 done, 1.4 s/pair effective, ~1 min left, 0 errors
+[aggregation] 90/139 done, 1.4 s/pair effective, ~1 min left, 0 errors
+[aggregation] 96/139 done, 1.4 s/pair effective, ~1 min left, 0 errors
+[aggregation] 102/139 done, 1.3 s/pair effective, ~1 min left, 0 errors
+[aggregation] 108/139 done, 1.3 s/pair effective, ~1 min left, 0 errors
+[aggregation] 114/139 done, 1.3 s/pair effective, ~1 min left, 0 errors
+[aggregation] 120/139 done, 1.3 s/pair effective, ~0 min left, 0 errors
+[aggregation] 126/139 done, 1.3 s/pair effective, ~0 min left, 0 errors
+[aggregation] 132/139 done, 1.2 s/pair effective, ~0 min left, 0 errors
+[aggregation] 138/139 done, 1.2 s/pair effective, ~0 min left, 0 errors
+[aggregation] 139/139 done, 1.2 s/pair effective, ~0 min left, 0 errors
+[aggregation] finished: 139 new, 0 errors, 164 s
+aggregation results: C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\aggregation_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json
+
+$ trialgpt_ranking/rank_results.py C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\matching_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\aggregation_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json --output C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\run_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ_pf20.json --quiet --prefilter C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\prefilter_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json --threshold 20
+run file: C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\run_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ_pf20.json
+
+$ trialgpt_ranking/evaluate.py C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\run_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ_pf20.json sigir --prefilter C:\Users\oleks\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\b5519e42-d3ee-453e-afbb-9366f1d122b5\scratch-2026-12-12-cf7e69\TrialGPT_AIM_hackathon\results\prefilter_results_sigir_Qwen-Qwen2.5-14B-Instruct-AWQ.json
+NDCG@10: 0.5674
+P@10: 0.5603
+patients: 58
+prefilter on 3141 labelled pairs:
+  threshold  kept   recall(label 2)  recall(label 1)  label-0 removed
+         10    59%              94%              86%              56%
+         20    59%              94%              86%              56%
+         30    55%              92%              83%              61%
+         40    54%              92%              82%              61%
+         50    54%              92%              82%              61%

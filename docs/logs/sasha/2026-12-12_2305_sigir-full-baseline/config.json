@@ -1,0 +1,47 @@
+{
+  "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+  "quantization": "AWQ 4-bit",
+  "server": "vLLM 0.8.5, V0 engine, prefix caching, Modal A10G 24 GB, max 1 container",
+  "temperature": 0,
+  "max_tokens": "<removed>",
+  "json_mode": false,
+  "retries": 1,
+  "workers": 24,
+  "seed": 0,
+  "prompt_version": "TrialGPT matching/aggregation prompts unchanged; prefilter prompt v1 (trialgpt_matching/prefilter.py)",
+  "pipeline": {
+    "prefilter": true,
+    "threshold": 20,
+    "scoring": "TrialGPT: matching + (R+E)/100; skipped = -10 + relevance/100"
+  },
+  "net_wait_s": 600,
+  "max_error_rate": 0.05,
+  "command": "python run_pipeline.py sigir Qwen/Qwen2.5-14B-Instruct-AWQ --env .env.modal --workers 24 --prefilter",
+  "notes": "Resumes the run of 2026-12-12 17:15 UTC from its cache (prefilter 3141 + 306 matching pairs done); that run lost its connection at ~17:42 UTC.",
+  "run": "2026-12-12_2305_sigir-full-baseline",
+  "agent": "sasha",
+  "started_utc": "2026-12-12T23:05:56+00:00",
+  "cohort": "sigir",
+  "patients": "all",
+  "final": false,
+  "hypothesis": "Full-cohort baseline of the TrialGPT pipeline with Qwen2.5-14B-AWQ and prefilter>=20: NDCG@10 between 0.60 and 0.75 on sigir; needed as reference for all improvements",
+  "proposed_by": "llm:Sasha's Claude + human:Sasha",
+  "inputs": {
+    "queries": "dataset/sigir/queries.jsonl",
+    "candidates": "dataset/sigir/retrieved_trials.json",
+    "qrels": "dataset/sigir/qrels/test.tsv"
+  },
+  "git": {
+    "repo": "https://github.com/artm00/TrialGPT_AIM_hackathon.git",
+    "worktree": "C:\\Users\\oleks\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\\b5519e42-d3ee-453e-afbb-9366f1d122b5\\scratch-2026-12-12-cf7e69\\TrialGPT_AIM_hackathon",
+    "branch": "sashas-branch",
+    "commit": "30ed8c83bb3fb50b8866f4be4b21c3990e3d4ce8",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "gpu": null,
+  "finished_utc": "2026-12-13T09:41:08+00:00",
+  "status": "ok",
+  "time": "prefilter 22 min + matching 41+56 min + aggregation 3 min (resumed twice after network drops)",
+  "cost": "~2.3 GPU-h A10G, ~2.5 USD"
+}
