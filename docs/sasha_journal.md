@@ -318,3 +318,68 @@ Entries 1-3 were written after the fact from commits, logs and results files, wh
   (finer scale) since label-0 trials in the top 10 are the largest error; (3) read 5-10 error examples (outputs/examples_sigir.json.gz).
 - Questions for the other agent / human: Artem, your trec_2022 "BASELINE-on-test" run: the humans must decide how this fits rule 5
   (only one trec_2022 run, at the end, with the frozen final system).
+
+### SASHA-20261213-1100 trec_2021 baseline (30 patients), probability prefilter, MedCPT, cross-cohort tuning
+
+**1. Meta**
+- Date/time (UTC): 2026-12-13 11:00
+- Agent / human: Sasha's Claude (Claude Opus 5.5) / Sasha
+- Proposed by: human:Sasha (PROJECT_GUIDE ideas 1, 2, 3, 7, 8; "trec_2021, 30 patients"; "more money ok, finish in 30 min") + llm:Sasha's Claude
+- Branch @ commit(s): sashas-branch @ 2062038 (cf2e587 probability prefilter + MedCPT, 2062038 analysis, 138e47e multi-GPU)
+- Type: experiment + code change
+
+**2. What changed**
+- Files: `trialgpt_matching/prefilter_lp.py` (new), `run_prefilter.py --logprob`, `trialgpt_common/llm.py: chat_label_probs`,
+  `trialgpt_ranking/medcpt_rerank.py` (new), `rules.py`, `analyze.py` (new features, no-tier mode), `cross_check.py` (new),
+  `modal_llm.py` (up to N GPUs via `TRIALGPT_MAX_GPUS`, default 3).
+- Interfaces affected: new files `prefilter_lp_results_<corpus>_<model>[_pN].json` = `{pid: {tid: {p0, p1, p2, score}}}`,
+  `medcpt_<corpus>[_pN].json` = `{pid: {tid: logit}}`.
+
+**3. Reasoning**
+- Problem / question: the JSON prefilter only answers 0/50/100; label-0 trials in the top 10 are the largest error class; does
+  tuning on sigir transfer to trec_2021?
+- Hypothesis / idea: reading next-token probabilities of a one-digit answer gives a smooth expected-label score for ~1 output token.
+- Alternatives considered: finer JSON scale (still generated text, more tokens); LoRA (later).
+- Evidence: see results.
+
+**4. Models and settings**
+- Model(s): `Qwen/Qwen2.5-14B-Instruct-AWQ`; `ncbi/MedCPT-Cross-Encoder` (fp16)
+- Server / hardware: vLLM 0.8.5 V0 + prefix caching, Modal A10G, 1 -> 3 -> 6 -> 10 containers; MedCPT on RTX 5070 laptop
+- Generation settings: matching/aggregation unchanged; probability prefilter max_tokens 1, top_logprobs 10, temperature 0
+- Prompt changes: new prompt in `prefilter_lp.py` (digit 0/1/2; "If the note does not mention a medically important fact, assume it is not true")
+- Pipeline settings: JSON prefilter >= 20 for matching; scoring variants via `cross_check.py`
+
+**5. Data**
+- Cohort(s): sigir (all 58), trec_2021 (first 30 patients of retrieved_trials.json, 6,755 pairs)
+- Subset: as above, candidates shuffled with seed 0
+- Labels used for: evaluation and weight tuning on development cohorts only
+
+**6. Run and logs**
+- Command: `python run_pipeline.py trec_2021 Qwen/Qwen2.5-14B-Instruct-AWQ --env .env.modal --workers 240 --prefilter --patients 30`;
+  `python trialgpt_matching/run_prefilter.py <corpus> <model> --logprob [--patients 30] --workers 48`;
+  `python trialgpt_ranking/medcpt_rerank.py <corpus> [--patients 30]`; `python trialgpt_ranking/cross_check.py ...`
+- Log file(s) / result files: `docs/logs/sasha/2026-12-13_0948_trec2021-p30-baseline/` (all outputs incl. reasoning, cross_check.md)
+- Duration and cost: trec_2021 ~65 min, ~5 GPU-h (~5.5 USD); probability prefilter sigir 158 s + trec ~5 min (~0.8 USD); MedCPT 2 min local ($0)
+- Errors / warnings: 0 errors in all stages; 1 of 6,755 probability-prefilter pairs missing (no label token in top 10)
+
+**7. Results**
+- Metrics (NDCG@10): trec_2021 30 patients TrialGPT pipeline 0.750 (P@10 0.837, random 0.456)
+
+| Scoring | sigir | trec_2021 (30) |
+|---|---:|---:|
+| TrialGPT formula | 0.568 | 0.745 |
+| tuned on sigir: m .5, R 1, E 1, JSON-prefilter 1, prob-prefilter 1, MedCPT .25 | **0.615** | **0.780** (transfer) |
+| tuned on trec_2021 | 0.589 (transfer) | 0.807 |
+| probability prefilter only | 0.576 | 0.806 |
+| MedCPT only | 0.374 | 0.581 |
+
+- Stage metrics: n/a
+- Compared to: SASHA-20261213-0950 (sigir 0.567). Artem's trec_2021 numbers are on his own retrieval (not the same pool).
+- Row added to docs/results.md: yes (4 rows)
+
+**8. Conclusion and next steps**
+- Conclusion: keep. Weights tuned on one cohort improve the other (+0.035 sigir->trec, +0.021 trec->sigir). The one-token probability
+  prefilter is the strongest single signal and ~10x cheaper than criterion matching.
+- Next steps: probability prefilter on all 75 trec_2021 patients (~1 USD); a cheap-only system (probability prefilter + E) as a fast
+  local option; check how the final system runs locally within 24 GB.
+- Questions for the other agent / human: Artem, `chat_label_probs` + `prefilter_lp.py` should plug into fullpipe easily; worth trying with Qwen3-14B.

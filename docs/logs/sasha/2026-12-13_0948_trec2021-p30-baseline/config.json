@@ -1,0 +1,47 @@
+{
+  "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+  "quantization": "AWQ 4-bit",
+  "server": "vLLM 0.8.5, V0 engine, prefix caching, Modal A10G 24 GB, max 1 container",
+  "temperature": 0,
+  "max_tokens": "<removed>",
+  "json_mode": false,
+  "retries": 1,
+  "workers": 24,
+  "seed": 0,
+  "prompt_version": "TrialGPT matching/aggregation prompts unchanged; prefilter prompt v1 (trialgpt_matching/prefilter.py)",
+  "pipeline": {
+    "prefilter": true,
+    "threshold": 20,
+    "scoring": "TrialGPT: matching + (R+E)/100; skipped = -10 + relevance/100"
+  },
+  "net_wait_s": 600,
+  "max_error_rate": 0.05,
+  "command": "python run_pipeline.py trec_2021 Qwen/Qwen2.5-14B-Instruct-AWQ --env .env.modal --workers 24 --prefilter --patients 30",
+  "notes": "first 30 patients of retrieved_trials.json (same subset rule as fullpipe/compare.py), 6,755 pairs",
+  "run": "2026-12-13_0948_trec2021-p30-baseline",
+  "agent": "sasha",
+  "started_utc": "2026-12-13T09:48:17+00:00",
+  "cohort": "trec_2021",
+  "patients": "first 30",
+  "final": false,
+  "hypothesis": "Same pipeline as the sigir baseline on trec_2021 (first 30 patients): NDCG@10 0.65-0.75; the sigir-tuned scoring (E + prefilter + age penalty) also beats the TrialGPT formula here",
+  "proposed_by": "llm:Sasha's Claude + human:Sasha",
+  "inputs": {
+    "queries": "dataset/trec_2021/queries.jsonl",
+    "candidates": "dataset/trec_2021/retrieved_trials.json",
+    "qrels": "dataset/trec_2021/qrels/test.tsv"
+  },
+  "git": {
+    "repo": "https://github.com/artm00/TrialGPT_AIM_hackathon.git",
+    "worktree": "C:\\Users\\oleks\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\0b5d5fa0-e39b-4c65-a54a-7d4be798687b\\b5519e42-d3ee-453e-afbb-9366f1d122b5\\scratch-2026-12-12-cf7e69\\TrialGPT_AIM_hackathon",
+    "branch": "sashas-branch",
+    "commit": "43fffaf1f636ae34eadfdd367fea75b54bdae952",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "gpu": null,
+  "finished_utc": "2026-12-13T10:53:37+00:00",
+  "status": "ok",
+  "time": "~65 min (1 -> 3 -> 6 -> 10 GPUs)",
+  "cost": "~5 GPU-h A10G, ~5.5 USD"
+}

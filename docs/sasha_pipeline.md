@@ -1,7 +1,7 @@
 # Sasha's pipeline: methods, models, tools, experiments
 
 Owner: Sasha + her Claude. Code: branch `sashas-branch` (earlier `feature/local-llm-pipeline`, superseded).
-Last updated: 2026-12-12 17:35 UTC. Detailed entries: `docs/sasha_journal.md`.
+Last updated: 2026-12-13 10:35 UTC. Detailed entries: `docs/sasha_journal.md`.
 
 ## 1. Goal and constraints
 
@@ -64,12 +64,24 @@ score = matching + aggregation        (prefilter-skipped trials: -10 + relevance
 - Pairs without a label are ignored. Only patients in the run file are scored (so small samples work).
 - Random baseline for context: mean NDCG@10 of 200 random orderings of the same trials.
 
+### New signals (2026-12-13)
+- **Probability prefilter** (`trialgpt_matching/prefilter_lp.py`, `run_prefilter.py --logprob`): the model answers with ONE digit
+  (0 = not relevant, 1 = relevant but not eligible, 2 = eligible), we read the next-token probabilities and use
+  `score = P(1) + 2 P(2)`. One output token per pair (vLLM `logprobs=True, top_logprobs=10`), ~0.05 s/pair on 6 GPUs.
+  Alone: sigir 0.576, trec_2021 (30 patients) 0.806 NDCG@10, better than the whole TrialGPT pipeline on sigir.
+- **MedCPT cross-encoder** (`trialgpt_ranking/medcpt_rerank.py`, `ncbi/MedCPT-Cross-Encoder`, local GPU, fp16, ~40 pairs/s on an
+  RTX 5070 laptop): patient vs. title, conditions, interventions, summary, start of inclusion. Per-patient z-score as a feature.
+- **Rules** (`trialgpt_ranking/rules.py`): regex age / sex conflict between patient note and inclusion text, penalty only.
+- **Score tuning** (`analyze.py`, `cross_check.py`): weights for matching, R, E, JSON-prefilter relevance, probability prefilter,
+  MedCPT, rule penalties, with or without the prefilter tiers; tuned on one development cohort, tested on the other.
+
 ## 4. Models
 
 | Use | Model | Server | Hardware | Memory |
 |---|---|---|---|---|
 | Local (final-system candidate) | `qwen2.5:7b` (Q4, Ollama default) | Ollama 0.40, OpenAI-compatible API | Sasha's laptop, RTX 5070 Laptop 8 GB, 63 GB RAM | ~4.7 GB |
-| Development | `Qwen/Qwen2.5-14B-Instruct-AWQ` (4-bit AWQ) | vLLM 0.8.5 on Modal | A10G 24 GB | ~10 GB weights |
+| Development | `Qwen/Qwen2.5-14B-Instruct-AWQ` (4-bit AWQ) | vLLM 0.8.5 (V0, prefix caching) on Modal | A10G 24 GB, 1-10 containers | ~10 GB weights |
+| Reranker | `ncbi/MedCPT-Cross-Encoder` | torch 2.11 cu128, transformers 5.27 (separate venv) | RTX 5070 Laptop 8 GB | < 1 GB |
 
 The 14B AWQ model was chosen because it fits the 24 GB budget, so results transfer to a local final system.
 

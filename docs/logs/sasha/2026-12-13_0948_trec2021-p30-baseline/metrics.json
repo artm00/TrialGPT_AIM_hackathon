@@ -1,0 +1,15 @@
+{
+  "overall": {
+    "NDCG@10": 0.7502,
+    "P@10": 0.8367,
+    "patients": 30
+  },
+  "random_baseline_ndcg@10": 0.4564,
+  "variants_ndcg@10": {
+    "trialgpt_formula_analyze": 0.745,
+    "tuned_on_sigir": 0.7797,
+    "tuned_on_trec": 0.8071,
+    "probability_prefilter_only": 0.806,
+    "medcpt_only": 0.5805
+  }
+}
