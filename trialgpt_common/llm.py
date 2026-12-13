@@ -44,6 +44,8 @@ def _create_with_retry(**kwargs):
         try:
             return get_client().chat.completions.create(**kwargs)
         except _RETRYABLE as e:
+            if isinstance(e, (openai.APIConnectionError, openai.APITimeoutError)):
+                _reset_client()  # pooled connections can stay broken after a network drop or sleep
             if waited >= NET_WAIT:
                 raise
             log_event({"event": "network_retry", "error": f"{type(e).__name__}: {str(e)[:200]}", "waited_s": waited})
@@ -67,12 +69,22 @@ def log_event(event: dict):
 _client = None
 
 
+def _reset_client():
+    global _client
+    with _client_lock:
+        _client = None
+
+
+_client_lock = threading.Lock()
+
+
 def get_client():
     global _client
-    if _client is None:
-        _client = OpenAI(base_url=BASE_URL, api_key=API_KEY, timeout=TIMEOUT, max_retries=1,
-                         default_headers=HEADERS or None)
-    return _client
+    with _client_lock:
+        if _client is None:
+            _client = OpenAI(base_url=BASE_URL, api_key=API_KEY, timeout=TIMEOUT, max_retries=1,
+                             default_headers=HEADERS or None)
+        return _client
 
 
 def parse_json(text: str):
