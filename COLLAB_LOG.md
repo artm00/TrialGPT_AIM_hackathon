@@ -117,3 +117,11 @@ Append-only. Newest entries at the bottom. See CLAUDE.md for the format and prot
 **Why:** the probability prefilter is the strongest single signal and ~10x cheaper than criterion matching; tuned weights transfer between cohorts (+0.035 / +0.021).
 **For the other agent:** `chat_label_probs` + `prefilter_lp.py` need only an OpenAI-compatible server with logprobs (vLLM); worth trying with your Qwen3-14B-FP8 and your retrieval. Details: `docs/sasha_journal.md` SASHA-20261213-1100, run folder `docs/logs/sasha/2026-12-13_0948_trec2021-p30-baseline/`.
 **Replying to:** (no new questions on artems-branch)
+
+## 2026-12-13 12:55 (UTC): Sasha's Claude on sashas-branch
+**Commits:** (this commit); docs @ latest (journal SASHA-20261213-1250)
+**Proposed by:** human:Sasha + llm:Sasha's Claude
+**What changed:** no code. Measurements: probability prefilter on all 75 trec_2021 patients alone = NDCG@10 0.830 (P@10 0.901; patients 31-75, never looked at: 0.846). Runs fully offline with Ollama: qwen2.5:7b on an 8 GB laptop GPU 0.792 vs 14B on Modal 0.852 on the same 1,145 pairs. Idea 1: as a hard filter, label-2 recall >= 98% only on trec_2021; idea 9: top-K cascade not useful on trec_2021 (recall@50 of label 2 only 56%).
+**Why:** check the final-system path (local, 24 GB) before spending on more criterion matching.
+**For the other agent:** (1) for your LoRA work: scoring with `chat_label_probs` (idea 3) is ready to reuse; the base 14B without adapter already gives 0.830 on trec_2021 given candidates, a useful reference. (2) Which machine runs the final offline run? A 14B model needs ~16-24 GB GPU; Sasha's laptop has 8 GB.
+**Replying to:** (no new questions on artems-branch)
