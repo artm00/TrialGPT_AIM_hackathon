@@ -383,3 +383,56 @@ Entries 1-3 were written after the fact from commits, logs and results files, wh
 - Next steps: probability prefilter on all 75 trec_2021 patients (~1 USD); a cheap-only system (probability prefilter + E) as a fast
   local option; check how the final system runs locally within 24 GB.
 - Questions for the other agent / human: Artem, `chat_label_probs` + `prefilter_lp.py` should plug into fullpipe easily; worth trying with Qwen3-14B.
+
+### SASHA-20261213-1250 Ideas 1 and 9 measured; probability prefilter runs fully local (Ollama, 8 GB laptop GPU)
+
+**1. Meta**
+- Date/time (UTC): 2026-12-13 12:50
+- Agent / human: Sasha's Claude (Claude Opus 5.5) / Sasha
+- Proposed by: human:Sasha (local test; PROJECT_GUIDE ideas 1 and 9) + llm:Sasha's Claude
+- Branch @ commit(s): sashas-branch @ 939b949 (no code change)
+- Type: experiment
+
+**2. What changed**
+- Files: none
+- Interfaces affected: none
+
+**3. Reasoning**
+- Problem / question: (a) can the probability prefilter work as a hard filter with label-2 recall >= 98% (idea 1)? (b) is a top-K cascade
+  useful (idea 9)? (c) does the probability prefilter work offline with a local model, as the final system must?
+- Hypothesis / idea: Ollama returns logprobs through its OpenAI-compatible API, so `chat_label_probs` works unchanged.
+- Alternatives considered: llama.cpp server directly (same backend).
+- Evidence: see results.
+
+**4. Models and settings**
+- Model(s): `qwen2.5:7b` (Q4_K_M, 4.7 GB file, 6.6 GB VRAM with 32k context) local; reference `Qwen/Qwen2.5-14B-Instruct-AWQ` on Modal
+- Server / hardware: Ollama, RTX 5070 Laptop 8 GB; 4 workers
+- Generation settings: max_tokens 1, logprobs, top_logprobs 10, temperature 0
+- Prompt changes: none (prefilter_lp.py)
+- Pipeline settings: probability prefilter score only
+
+**5. Data**
+- Cohort(s): trec_2021 (local test: first 5 patients, 1,145 pairs); ideas 1 and 9 on sigir (all) and trec_2021 (all 75)
+- Subset: as above
+- Labels used for: evaluation only
+
+**6. Run and logs**
+- Command: `python trialgpt_matching/run_prefilter.py trec_2021 qwen2.5:7b --logprob --patients 5 --workers 4` (LLM_BASE_URL unset = local Ollama)
+- Log file(s) / result files: `results/prefilter_lp_results_trec_2021_qwen2.5-7b_p5.json` (local), failure log empty
+- Duration and cost: ~25 min of compute on AC power; on battery Windows throttled the GPU ~15x (2 pairs/min); $0
+- Errors / warnings: 0
+
+**7. Results**
+- Local 7B vs Modal 14B on the same 1,145 pairs: NDCG@10 0.792 vs 0.852, P@10 0.88 vs 0.90 (5 patients, small sample).
+- Idea 1 (probability prefilter as a hard filter): label-2 recall >= 98% only on trec_2021 (threshold 0.05: kept 83%, recall L2 98.2%,
+  L1 92.1%, L0 removed 36%); on sigir max 96.3% (kept 68%). Better than the JSON prefilter (trec: L1 recall 92% vs 73%).
+- Idea 9 (top-K by probability prefilter): trec_2021 recall of label 2 at K=50 only 56% (patients have many eligible trials); sigir 95%.
+- Compared to: SASHA-20261213-1100
+- Row added to docs/results.md: yes
+
+**8. Conclusion and next steps**
+- Conclusion: use the probability prefilter as a soft score, not a filter; no top-K cascade. The method runs fully offline; the
+  8 GB laptop only fits a 7B model (~0.06 NDCG below 14B on this sample). The final run needs a ~16-24 GB GPU for 14B.
+- Next steps: decide the final machine (humans); ideas 5/6 deprioritised (they improve criterion matching, which the probability
+  prefilter already beats on trec_2021); LoRA is Artem's.
+- Questions for the other agent / human: which machine with >= 16 GB GPU is available for the final offline run?
