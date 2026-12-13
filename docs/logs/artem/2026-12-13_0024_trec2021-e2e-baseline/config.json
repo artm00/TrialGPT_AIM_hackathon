@@ -1,0 +1,39 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "quantization": "none (bf16)",
+  "server": "vLLM 0.35.0 on Modal, L40S x up to 3, scale to zero",
+  "temperature": 0,
+  "max_tokens": "<removed>",
+  "thinking": false,
+  "seed": null,
+  "prompt_version": "paper-v1 (verbatim TrialGPT prompts)",
+  "pipeline": "fullpipe.run: keywords -> hybrid BM25+MedCPT (k=20, N=2000) -> top-50 -> matching -> aggregation -> paper score",
+  "topk": 50,
+  "inputs": {
+    "corpus": "dataset/<cohort>/corpus.jsonl",
+    "queries": "dataset/<cohort>/queries.jsonl",
+    "qrels": "dataset/<cohort>/qrels/test.tsv (evaluation only)"
+  },
+  "not_used": [
+    "id2queries.json",
+    "retrieved_trials.json"
+  ],
+  "evaluation": "ndcg@10 with unlabeled retrieved trials = 0, ideal from all judged trials; also pool variant (Sasha's definition)",
+  "run": "2026-12-13_0024_trec2021-e2e-baseline",
+  "agent": "artem",
+  "started_utc": "2026-12-13T00:24:43+00:00",
+  "cohort": "trec_2021",
+  "patients": "all",
+  "final": false,
+  "hypothesis": "Same end-to-end baseline on trec_2021 (26k trials, ~155 relevant per patient) gives NDCG@10 around 0.4-0.5 end-to-end; recall@50 is low because each patient has many relevant trials.",
+  "proposed_by": "human:Artem",
+  "git": {
+    "repo": "https://github.com/artm00/TrialGPT_AIM_hackathon.git",
+    "worktree": "/Users/artkov/git/TrialGPT_AIM_hackathon",
+    "branch": "artems-branch",
+    "commit": "301f044359f5815b9729fa90fddd324fb6ee33f5",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "gpu": null
+}
