@@ -1,0 +1,42 @@
+{
+  "model": "Qwen/Qwen3-14B-FP8",
+  "quantization": "FP8 (official Qwen checkpoint)",
+  "server": "vLLM 0.35.0 on Modal, L40S x up to 2, scale to zero",
+  "temperature": 0,
+  "max_tokens": "<removed>",
+  "thinking": false,
+  "seed": null,
+  "prompt_version": "paper-v1 (verbatim TrialGPT prompts)",
+  "pipeline": "fullpipe.run: keywords -> hybrid BM25+MedCPT (k=20, N=2000) -> paper candidate list (retrieved_trials.json, labels dropped) -> matching -> aggregation -> paper score",
+  "inputs": {
+    "corpus": "dataset/<cohort>/corpus.jsonl",
+    "queries": "dataset/<cohort>/queries.jsonl",
+    "qrels": "dataset/<cohort>/qrels/test.tsv (evaluation only)"
+  },
+  "not_used": [
+    "id2queries.json"
+  ],
+  "candidates": "dataset/sigir/retrieved_trials.json (merged groups, labels dropped)",
+  "evaluation": "ndcg@10 with unlabeled retrieved trials = 0, ideal from all judged trials; also pool variant (Sasha's definition)",
+  "run": "2026-12-13_0040_sigir-given-14b-fp8-p20",
+  "agent": "artem",
+  "started_utc": "2026-12-13T00:40:47+00:00",
+  "cohort": "sigir",
+  "patients": "first 20",
+  "final": false,
+  "hypothesis": "Qwen3-14B-FP8 (fits 24 GB) beats Qwen3-8B bf16 on the paper candidates: pool NDCG@10 +0.05 or more on the first 20 sigir patients, and reaches Sasha's 0.858 on her 6x20 subset.",
+  "proposed_by": "llm:Artem's Claude + human:Artem",
+  "git": {
+    "repo": "https://github.com/artm00/TrialGPT_AIM_hackathon.git",
+    "worktree": "/Users/artkov/git/TrialGPT_AIM_hackathon",
+    "branch": "artems-branch",
+    "commit": "301f044359f5815b9729fa90fddd324fb6ee33f5",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "gpu": null,
+  "finished_utc": "2026-12-13T01:01:40+00:00",
+  "status": "ok",
+  "time": "18 min",
+  "cost": "~0.6 GPU-h L40S, ~1.2 USD"
+}
